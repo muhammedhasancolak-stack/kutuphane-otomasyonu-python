@@ -1,0 +1,18 @@
+# Sanal ortam
+venv/
+.venv/
+
+# Python önbellek dosyaları
+__pycache__/
+*.pyc
+
+# Test önbelleği
+.pytest_cache/
+
+# Veritabanı dosyası (seed.py ile yeniden oluşturulur)
+*.db
+
+# Editör / işletim sistemi dosyaları
+.vscode/
+.idea/
+Thumbs.db
