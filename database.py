@@ -7,6 +7,17 @@ from pathlib import Path
 DB_YOLU = Path(__file__).parent / "kutuphane.db"
 
 
+def tr_kucuk(metin):
+    """Türkçe kurallarına göre küçük harfe çevirir.
+
+    Python'un lower() metodu 'I' harfini 'i' yapar, oysa Türkçede 'ı' olmalı.
+    SQLite'ın LIKE'ı da 'Ü'/'ü' gibi harflerde büyük-küçük farkını görmezden gelemez.
+    """
+    if metin is None:
+        return None
+    return str(metin).replace("İ", "i").replace("I", "ı").lower()
+
+
 def baglanti_al(db_yolu=DB_YOLU):
     """Veritabanına bağlanır ve bağlantıyı döndürür.
 
@@ -17,6 +28,8 @@ def baglanti_al(db_yolu=DB_YOLU):
     baglanti.row_factory = sqlite3.Row
     # SQLite'ta yabancı anahtar kontrolü varsayılan olarak kapalıdır, açıyoruz.
     baglanti.execute("PRAGMA foreign_keys = ON")
+    # SQL içinde tr_kucuk(baslik) şeklinde kullanılabilsin diye kaydediyoruz.
+    baglanti.create_function("tr_kucuk", 1, tr_kucuk, deterministic=True)
     return baglanti
 
 
