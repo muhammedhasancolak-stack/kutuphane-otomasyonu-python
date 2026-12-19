@@ -4,7 +4,8 @@
 #   1. Python 3.10+ (Tkinter ile) arar; yoksa winget ile kurmayı önerir.
 #   2. Proje klasöründe sanal ortam (venv) oluşturur ve paketleri yükler.
 #   3. Testleri çalıştırıp sonucu gösterir.
-#   4. Masaüstüne "Kütüphane Otomasyonu" ve "Kütüphane Testleri" kısayollarını koyar.
+#   4. Masaüstüne "Kütüphane Otomasyonu" (v1, Tkinter), "Kütüphane Otomasyonu (Web)" (v2)
+#      ve "Kütüphane Testleri" kısayollarını koyar.
 #
 # Çalıştırma: kurulum\Kur.bat dosyasına çift tıklayın (bu betiği doğru ayarlarla başlatır).
 # Tekrar çalıştırmak güvenlidir: var olan sanal ortamı ve kısayolları günceller.
@@ -98,7 +99,7 @@ if (-not $venvSaglam) {
 }
 Tamam "venv: $Venv"
 
-Baslik "Paketler yükleniyor (scikit-learn, pytest). İlk seferde birkaç dakika sürebilir"
+Baslik "Paketler yükleniyor (scikit-learn, Flask, pytest). İlk seferde birkaç dakika sürebilir"
 & $VenvPython -m pip install --disable-pip-version-check -q -r (Join-Path $Proje "requirements.txt")
 if ($LASTEXITCODE -ne 0) { Dur "Paketler yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin." }
 Tamam "Paketler yüklendi."
@@ -135,9 +136,21 @@ $kisayol.Description = "Kütüphane Otomasyonu testlerini çalıştırır"
 $kisayol.Save()
 Tamam "Kütüphane Testleri.lnk"
 
+# v2: web arayüzü. python.exe (küçültülmüş konsol penceresi) sunucuyu çalıştırır;
+# pencere kapatılınca sunucu da kapanır. Tarayıcı kendiliğinden açılır.
+$kisayol = $kabuk.CreateShortcut((Join-Path $Masaustu "Kütüphane Otomasyonu (Web).lnk"))
+$kisayol.TargetPath = $VenvPython
+$kisayol.Arguments = "`"$(Join-Path $Proje 'web_baslat.py')`""
+$kisayol.WorkingDirectory = $Proje
+$kisayol.IconLocation = "$Simge,0"
+$kisayol.WindowStyle = 7                # 7 = küçültülmüş pencere
+$kisayol.Description = "Kütüphane Otomasyonu v2 (web arayüzü, tarayıcıda açılır)"
+$kisayol.Save()
+Tamam "Kütüphane Otomasyonu (Web).lnk"
+
 Write-Host ""
 Write-Host "Kurulum tamamlandı." -ForegroundColor Green
-Write-Host "Masaüstündeki 'Kütüphane Otomasyonu' simgesine çift tıklayarak uygulamayı açabilirsiniz."
+Write-Host "Masaüstündeki 'Kütüphane Otomasyonu (Web)' (v2) ya da 'Kütüphane Otomasyonu' (v1) simgesiyle uygulamayı açabilirsiniz."
 Write-Host "İlk açılışta veritabanı boş olduğu için örnek veri yüklemek isteyip istemediğiniz sorulur."
 $cevap = Read-Host "Uygulama şimdi açılsın mı? (E/H)"
 if ($cevap -match "^[EeYy]") {
