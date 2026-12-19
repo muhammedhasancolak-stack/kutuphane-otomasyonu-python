@@ -46,7 +46,7 @@ def uye_getir(baglanti, uye_id):
 
 
 def uyeleri_listele(baglanti):
-    return baglanti.execute("SELECT * FROM uyeler ORDER BY ad, soyad").fetchall()
+    return baglanti.execute("SELECT * FROM uyeler ORDER BY ad COLLATE TURKCE, soyad COLLATE TURKCE").fetchall()
 
 
 def uye_ara(baglanti, metin):
@@ -56,7 +56,7 @@ def uye_ara(baglanti, metin):
         """SELECT * FROM uyeler
            WHERE tr_kucuk(ad || ' ' || soyad) LIKE ?
               OR tr_kucuk(telefon) LIKE ? OR tr_kucuk(eposta) LIKE ?
-           ORDER BY ad, soyad""",
+           ORDER BY ad COLLATE TURKCE, soyad COLLATE TURKCE""",
         (aranan, aranan, aranan),
     ).fetchall()
 

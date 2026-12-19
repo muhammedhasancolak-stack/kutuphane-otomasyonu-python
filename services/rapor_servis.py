@@ -31,7 +31,7 @@ def en_cok_okunan_kitaplar(baglanti, limit=10, baslangic=None, bitis=None):
             FROM odunc o JOIN kitaplar k ON k.id = o.kitap_id
             WHERE {kosul}
             GROUP BY k.id
-            ORDER BY okunma DESC, k.baslik
+            ORDER BY okunma DESC, k.baslik COLLATE TURKCE
             LIMIT ?""",
         (*parametreler, limit),
     ).fetchall()
@@ -48,7 +48,7 @@ def tur_dagilimi(baglanti, baslangic=None, bitis=None):
             FROM odunc o JOIN kitaplar k ON k.id = o.kitap_id
             WHERE {kosul}
             GROUP BY 1
-            ORDER BY okunma DESC, tur""",
+            ORDER BY okunma DESC, tur COLLATE TURKCE""",
         parametreler,
     ).fetchall()
     toplam = sum(s["okunma"] for s in satirlar)
@@ -72,7 +72,7 @@ def en_aktif_uyeler(baglanti, limit=10, baslangic=None, bitis=None):
             FROM odunc o JOIN uyeler u ON u.id = o.uye_id
             WHERE {kosul}
             GROUP BY u.id
-            ORDER BY okunma DESC, u.ad, u.soyad
+            ORDER BY okunma DESC, u.ad COLLATE TURKCE, u.soyad COLLATE TURKCE
             LIMIT ?""",
         (*parametreler, limit),
     ).fetchall()
@@ -83,7 +83,7 @@ def hic_okunmayan_kitaplar(baglanti):
     return baglanti.execute(
         """SELECT k.* FROM kitaplar k
            WHERE NOT EXISTS (SELECT 1 FROM odunc o WHERE o.kitap_id = k.id)
-           ORDER BY k.baslik"""
+           ORDER BY k.baslik COLLATE TURKCE"""
     ).fetchall()
 
 
@@ -131,7 +131,7 @@ def ceza_raporu(baglanti, baslangic=None, bitis=None):
             FROM odunc o JOIN uyeler u ON u.id = o.uye_id
             WHERE o.ceza > 0 AND {kosul}
             GROUP BY u.id
-            ORDER BY toplam_ceza DESC, u.ad, u.soyad""",
+            ORDER BY toplam_ceza DESC, u.ad COLLATE TURKCE, u.soyad COLLATE TURKCE""",
         parametreler,
     ).fetchall()
 
