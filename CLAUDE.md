@@ -24,18 +24,20 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 1. Veritabanı, kısıtlar, örnek veri (`seed.py`) | Bitti |
 | 2. Kitap ve üye servisleri + testler | Bitti |
 | 3. Ödünç, iade, gecikme cezası (`services/odunc_servis.py`) + testler | Bitti |
-| 4. Raporlar ve istatistikler | **Sıradaki** |
-| 5. Yapay zeka: kitap öneri sistemi | Yapılmadı |
+| 4. Raporlar ve istatistikler (`services/rapor_servis.py`) + testler | Bitti |
+| 5. Yapay zeka: kitap öneri sistemi | **Sıradaki** |
 | 6. Tkinter arayüzü | Yapılmadı |
 | 7. Son düzenlemeler, demo videosu, dokümantasyon | Yapılmadı |
 
-Testler: 55 test, hepsi geçiyor (`python -m pytest -q`).
+Testler: 68 test, hepsi geçiyor (`python -m pytest -q`).
+Raporları konsolda görmek için: `python seed.py` ve ardından `python -m services.rapor_servis`.
 
 ### Sıradaki aşamalar için notlar
 
-- **4. Raporlar** (`services/rapor_servis.py`): en çok okunan kitaplar, en çok okunan
-  türler, en aktif üyeler, gecikmedeki kitaplar (`odunc_servis.geciken_oduncler`
-  hazır), toplam ceza. Plandaki "popülerlik analizi" de burada karşılanabilir.
+- **4. Raporlar (bitti):** `en_cok_okunan_kitaplar`, `tur_dagilimi`, `en_aktif_uyeler`,
+  `hic_okunmayan_kitaplar`, `gecikme_raporu`, `ceza_raporu`, `genel_ozet`. Çoğu isteğe
+  bağlı `baslangic`/`bitis` tarih aralığı alır. Plandaki "popülerlik analizi" bunlarla
+  karşılandı. Öneri sistemi, yeni üyeye öneri için `en_cok_okunan_kitaplar` kullanabilir.
 - **5. Öneri sistemi** (`services/oneri_servis.py`): scikit-learn ile TF-IDF + kosinüs
   benzerliği. Metin olarak `baslik + yazar + tur + aciklama` kullan. Üyenin okuduğu
   kitaplara benzeyenleri öner, okuduklarını ve elindekileri çıkar. Hiç kaydı olmayan
@@ -45,6 +47,12 @@ Testler: 55 test, hepsi geçiyor (`python -m pytest -q`).
   Öneriler). Arayüz sadece servisleri çağırır; iş kuralı arayüze yazılmaz. Servislerin
   fırlattığı `ValueError` mesajı doğrudan `messagebox` ile gösterilir.
 - **7.** `demo.py` ve README'yi yeni aşamalarla güncelle, yeni demo videosu çek.
+
+### Bilinen küçük eksik
+
+- SQL'deki `ORDER BY baslik` Türkçe alfabeye uymuyor: "Çalıkuşu", "İnce Memed" gibi
+  Türkçe harfle başlayanlar listenin sonuna düşüyor. Arayüz aşamasında
+  `database.py`'de `create_collation` ile Türkçe sıralama eklenip listelerde kullanılmalı.
 
 ## Kod düzeni ve kurallar
 

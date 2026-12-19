@@ -23,7 +23,7 @@ Videoda şunlar gösteriliyor:
 | Türkçe arama | `İ/i`, `I/ı`, `Ü/ü` gibi harflerde büyük/küçük harf farkı gözetmez | ✅ |
 | Ödünç verme ve iade | Stok takibi, teslim tarihi, gecikme kontrolü, kitap sınırı | ✅ |
 | Gecikme cezası | Teslim tarihi geçince gün başına ceza hesabı | ✅ |
-| Raporlar | En çok okunan kitaplar, aktif üyeler, gecikmedekiler | ⬜ |
+| Raporlar | En çok okunan kitaplar, tür dağılımı, aktif üyeler, gecikmedekiler, cezalar, genel özet | ✅ |
 | Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir (TF-IDF + kosinüs benzerliği) | ⬜ |
 | Masaüstü arayüz | Tkinter ile sekmeli arayüz | ⬜ |
 
@@ -58,6 +58,9 @@ python seed.py
 
 # 5. Tanıtım demosunu çalıştır
 python demo.py
+
+# 6. Raporları konsolda görüntüle
+python -m services.rapor_servis
 ```
 
 > `Activate.ps1` çalıştırılırken "betik çalıştırma devre dışı" hatası alınırsa önce şu komutu çalıştırın:
@@ -77,12 +80,14 @@ kutuphane-otomasyonu-python/
 ├── services/               # İş kuralları (arayüzden bağımsız)
 │   ├── kitap_servis.py
 │   ├── uye_servis.py
-│   └── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
+│   ├── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
+│   └── rapor_servis.py     # Raporlar ve istatistikler (sadece okuma)
 ├── tests/                  # pytest testleri
 │   ├── conftest.py
 │   ├── test_kitap_servis.py
 │   ├── test_uye_servis.py
-│   └── test_odunc_servis.py
+│   ├── test_odunc_servis.py
+│   └── test_rapor_servis.py
 ├── docs/
 │   ├── kutuphane-proje-plani.pdf   # Proje planı
 │   ├── akis-diyagramlari.md        # Ödünç ve iade akışları
@@ -134,13 +139,14 @@ python -m pytest -v
 
 Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Bu sayede ne birbirlerini ne de gerçek `kutuphane.db` dosyasını etkilerler.
 
-Şu an **55 test** bulunuyor. Kapsadıkları konular:
+Şu an **68 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
 - Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta
 - Türkçe harf duyarsız arama
 - Stok güncelleme kuralları
 - Ödünç geçmişi olan kayıtların silinememesi
 - Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), gecikmiş ve aktif ödünç listeleri
+- Raporların örnek veride doğru sonuç vermesi, tarih aralığı süzme, boş veritabanı
 
 ## 🗺️ Yol haritası
 
@@ -148,7 +154,7 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - [x] **1. Veritabanı:** tablolar, kısıtlar, örnek veri
 - [x] **2. Kitap ve üye servisleri:** ekleme, arama, güncelleme, silme ve testleri
 - [x] **3. Ödünç, iade ve gecikme cezası**
-- [ ] **4. Raporlar ve istatistikler**
+- [x] **4. Raporlar ve istatistikler**
 - [ ] **5. Yapay zeka:** kitap öneri sistemi (TF-IDF)
 - [ ] **6. Tkinter arayüzü**
 - [ ] **7. Son düzenlemeler ve dokümantasyon**
