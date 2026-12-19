@@ -180,12 +180,25 @@ python -m services.oneri_servis
 
 ![Öneriler](docs/ekran-goruntuleri/05-oneriler.png)
 
+## ☁️ Canlıya alma (isteğe bağlı)
+
+Proje [Render](https://render.com)'da ücretsiz yayınlanmaya hazırdır (`render.yaml`, `wsgi.py`):
+
+1. Render'da bir hesap açın ve GitHub hesabınızı bağlayın.
+2. **New → Blueprint** deyip bu repoyu seçin. Render `render.yaml` dosyasını okur.
+3. Sorulduğunda iki şifreyi girin: `KUTUPHANE_YONETICI_SIFRE` (yönetici) ve `KUTUPHANE_UYE_SIFRE` (demo üye). Böylece README'deki demo şifreler canlı sitede geçmez. Oturum anahtarını Render kendisi üretir.
+4. Kurulum birkaç dakika sürer (scikit-learn büyük bir paket). Bittiğinde `https://...onrender.com` adresi verilir.
+
+> **Bilmeniz gerekenler (ücretsiz plan):** Site bir süre kullanılmayınca uykuya geçer; ilk açılış 30-60 saniye sürebilir. Disk kalıcı değildir: sunucu yeniden başlayınca veriler örnek veriye döner. Gösterim için yeterlidir; kalıcı veri için ücretli disk ya da PostgreSQL gerekir.
+
 ## 📁 Proje yapısı
 
 ```
 kutuphane-otomasyonu-python/
 ├── main.py                 # v1 masaüstü uygulamasını başlatır (python main.py)
 ├── web_baslat.py           # v2 web arayüzünü başlatır ve tarayıcıyı açar
+├── wsgi.py, render.yaml    # Canlı sunucu (Render) için giriş noktası ve yapılandırma
+├── yz_degerlendirme.py     # Akıllı aramanın isabetini ölçen değerlendirme betiği
 ├── kurulum/                # Windows: Kur.bat (tek tıkla kurulum + masaüstü kısayolları)
 ├── database.py             # SQLite bağlantısı, tablolar, eski veritabanı güncellemesi, Türkçe arama/sıralama
 ├── seed.py                 # Örnek veri ve demo hesaplar
@@ -251,7 +264,19 @@ Eski sürümle oluşturulmuş bir veritabanı açıldığında yeni sütun ve ta
 
 Örnek veride Ayşe'ye (Türk romanı okuyor) *Huzur* ve *Tehlikeli Oyunlar*, Elif'e (fantastik) *Rüzgârın Adı*, Can'a (popüler bilim) *Bencil Gen* önerilir.
 
-> **Bilinen sınırlama:** Akıllı arama bazı sorgularda konusu uzak kitapları da üst sıralara getirebiliyor (ör. "uzay yolculuğu" aramasında *Simyacı*). Bu, kitap açıklamalarının kısa olmasından ve harf parçalarına dayalı benzerlikten kaynaklanıyor; ileride iyileştirilecek.
+### Akıllı arama ne kadar isabetli? (değerlendirme)
+
+`python yz_degerlendirme.py` komutu akıllı aramayı **20 elle etiketlenmiş sorguyla** ölçer. Her sorgu için örnek verideki ilgili kitaplar önceden belirlenmiştir (ör. "cinayet dedektif" → 4 polisiye). Bu, bilgi erişimi sistemlerini değerlendirmenin standart yoludur.
+
+| Ölçü | Anlamı | Sonuç |
+|---|---|---|
+| İsabet@3 | İlk 3 sonucun ne kadarı ilgili? | **0,90** |
+| MRR | İlk ilgili kitap kaçıncı sırada? (1,00 = her sorguda ilk sırada) | **1,00** |
+| Alakasız@5 | İlk 5 sonuçta ortalama kaç ilgisiz kitap var? | 1,70 |
+
+**Denenen ama alınmayan iyileştirme:** En iyi sonucun türündeki kitaplara ek puan vermek ("sözde ilgililik geri beslemesi") ve çok düşük puanlı sonuçları kesmek denendi. Ayarların seçildiği 12 sorguda isabet 0,89'dan 0,94'e çıktı, ama ayar seçiminde **kullanılmayan** 8 sorguda 0,92'den 0,85'e düştü. Bu bir aşırı uyum (overfitting) belirtisi olduğu için değişiklik alınmadı.
+
+**Bilinen sınırlama:** Arama kelime parçalarına dayandığı için anlamca uzak ama aynı kelimeyi içeren kitaplar da listeye girebiliyor (ör. "uzay yolculuğu" aramasında açıklamasında "yolculuğu" geçen *Simyacı*). İlk sonuç her sorguda doğru; sorun daha çok listenin alt sıralarında. `tests/test_yz_degerlendirme.py` bu isabetin altına düşülmesini engelleyen bir gerileme testidir.
 
 ## 📏 İş kuralları
 
@@ -263,15 +288,13 @@ Eski sürümle oluşturulmuş bir veritabanı açıldığında yeni sütun ve ta
 - Ödünç geçmişi olan kitap ya da üye, eski kayıtlar bozulmasın diye silinemez. Giriş hesabı olan üye de silinemez.
 - Veritabanı kısıtları sayesinde raftaki adet ne eksiye düşebilir ne de toplam adedi aşabilir.
 - Ödünç süresi **14 gün**. Son teslim günü iade eden üye ceza ödemez.
-- Gecikme cezası **günde 5 TL**, iade anında hesaplanıp kaydedilir. Yönetici cezayı üye sayfasından **tahsil edildi** olarak işaretler.
+- Gecikme cezası **günde 5 TL**, iade anında hesaplanıp kaydedilir. Yönetici cezayı üye sayfasından **tahsil edildi** olarak işaretler (v2'de "Tahsil et", v1'de Üyeler sekmesinde "Seçili kaydın cezasını tahsil et").
 - Bir üye aynı anda en fazla **3 kitap** alabilir.
 - Gecikmiş kitabı ya da **ödenmemiş cezası** olan üye yeni kitap alamaz.
 - Rafta olmayan kitap ödünç verilemez. Aynı kitap iade edilmeden aynı üyeye tekrar verilemez.
 - Bir kitap iki kez iade edilemez; iade tarihi veriliş tarihinden önce olamaz.
 
 Kurallardaki sayılar `services/odunc_servis.py` dosyasının başında tek yerde tanımlıdır.
-
-> v1 (Tkinter) arayüzünde ceza tahsil düğmesi yoktur. Ödenmemiş cezası olan bir üyeye v1'den kitap verilmek istenirse "önce cezanın ödenmesi gerekiyor" uyarısı çıkar; tahsil işlemi v2 web arayüzünden yapılır.
 
 ### Güvenlik (v2)
 
@@ -288,7 +311,7 @@ python -m pytest -v
 
 Servis testleri her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Web testleri geçici bir dosya veritabanı kullanır. Bu sayede testler ne birbirini ne de gerçek `kutuphane.db` dosyasını etkiler.
 
-Şu an **217 test** bulunuyor. Kapsadıkları konular:
+Şu an **223 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
 - Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta, hatalı yıl/adet/telefon, formdan gelen metin değerler
 - Türkçe harf duyarsız arama ve Türk alfabesine göre sıralama
@@ -300,6 +323,7 @@ Servis testleri her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritaban
 - Önerilerin okunan türe uygun olması, okunan kitabın tekrar önerilmemesi, yeni üye, akıllı aramada Türkçe ekler
 - Tkinter arayüzü: sekmeler, form hataları, ödünç verme, gecikmeli iadede ceza mesajı (ekran olmayan ortamda bu 10 test atlanır)
 - Web arayüzü: bütün sayfalar, formlar (başarı ve hata), ödünç/iade, ceza tahsili, CSRF koruması, giriş zorunluluğu, yönetici/üye yetkileri
+- Akıllı aramanın isabeti (20 sorguluk değerlendirme kümesi) ve canlı sunucu açılışı (örnek veri, şifre değiştirme)
 
 ## 🗺️ Yol haritası
 
@@ -311,7 +335,8 @@ Servis testleri her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritaban
 - [x] **5. Yapay zeka:** kitap öneri sistemi ve akıllı arama (TF-IDF)
 - [x] **6. Tkinter arayüzü (v1)**
 - [x] **7. Web arayüzü (v2):** bütün sayfalar, giriş ve roller, ceza ödeme takibi, giriş doğrulaması
-- [ ] **8. Teslim:** yeni demo videosu, isteğe bağlı canlıya alma (Render / PythonAnywhere)
+- [x] **8. Ek işler:** Tkinter'da ceza tahsili, akıllı arama değerlendirmesi, canlıya alma hazırlığı
+- [ ] **9. Teslim:** yeni demo videosu, isteğe bağlı olarak Render'da yayınlama
 
 ## 👤 Geliştirici
 
