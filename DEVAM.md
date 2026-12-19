@@ -1,5 +1,11 @@
 # DEVAM.md: Nerede kaldık? (19 Aralık 2026)
 
+> **Güncelleme (19 Aralık akşamı):** Aşağıdaki "web arayüzü" planı tamamlandı. Flask ile
+> bütün sayfalar, giriş ekranı ve roller (yönetici / üye), ceza ödeme takibi, servis giriş
+> doğrulaması ve Windows web kısayolu eklendi; 217 test geçiyor. Tasarım olarak Bootstrap
+> yerine kendi CSS'imiz kullanıldı (kartotek + kurumsal karması, kahve/krem). Güncel durum
+> için `CLAUDE.md` ve `README.md`'ye bakın. Bu dosya o günün öğleden sonraki halini anlatır.
+
 Bu dosya, projeye yeni bir Claude Code oturumunda (ya da eski bir sohbette) devam
 edebilmek için yazıldı. 19 Aralık 2026'daki oturumda yapılanları, alınan kararları ve
 sıradaki işleri anlatır. Kalıcı proje kuralları `CLAUDE.md`'dedir; burası "hikâye ve plan".
