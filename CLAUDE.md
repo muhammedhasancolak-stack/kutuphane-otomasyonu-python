@@ -3,6 +3,9 @@
 Bu dosya, Claude Code ile bu projede çalışırken bağlamı korumak içindir. Yeni bir
 oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum" bölümünü güncelle.
 
+> **Önce `DEVAM.md`'yi oku:** son oturumda yapılanlar, kullanıcının geri bildirimi
+> (arayüz eski görünüyor → web arayüzü ve canlıya alma planı) ve açık işler orada.
+
 ## Proje ne?
 
 - **Ders:** Yapay Zeka ile Programlama (Python), proje ödevi.
@@ -27,7 +30,8 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 4. Raporlar ve istatistikler (`services/rapor_servis.py`) + testler | Bitti |
 | 5. Yapay zeka: öneri, benzer kitaplar, akıllı arama (`services/oneri_servis.py`) + testler | Bitti |
 | 6. Tkinter arayüzü (`ui/`, `main.py`) + arayüz testleri | Bitti |
-| 7. Son düzenlemeler, demo videosu, dokümantasyon | **Sıradaki** |
+| 7. Son düzenlemeler, demo videosu, dokümantasyon | Yapılmadı |
+| Web arayüzü (Flask + Bootstrap önerildi) ve canlıya alma | **Sıradaki** (plan: `DEVAM.md`) |
 
 Testler: 103 test, hepsi geçiyor (`python -m pytest -q`). 10'u arayüz testi; Tkinter ya da
 ekran yoksa otomatik atlanır.
