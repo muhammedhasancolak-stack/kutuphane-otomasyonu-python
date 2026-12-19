@@ -1,0 +1,8 @@
+{% extends "temel.html" %}
+{% block baslik %}Sayfa bulunamadı{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a></div>
+<div class="sayfa-basi"><h1>Sayfa bulunamadı</h1></div>
+<p class="aciklama" style="margin-bottom: 18px;">Aradığınız kayıt silinmiş ya da adres yanlış yazılmış olabilir.</p>
+<a class="dugme" href="{{ url_for('kitaplar') }}">Kitaplara dön</a>
+{% endblock %}

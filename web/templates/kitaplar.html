@@ -1,0 +1,55 @@
+{% extends "temel.html" %}
+{% from "_durum.html" import durum %}
+{% block baslik %}Kitaplar{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a> / Kitaplar</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Kitaplar<span class="alt-bilgi">{{ toplam }} kayıt · {{ gecikmeler|length }} gecikme</span></h1>
+    </div>
+</div>
+
+<form class="arama" method="get" action="{{ url_for('kitaplar') }}">
+    <input type="search" name="q" value="{{ sorgu }}" placeholder="Başlık, yazar, tür ya da ISBN ara" aria-label="Kitap ara">
+    <label class="secim"><input type="checkbox" name="akilli" value="1" {{ 'checked' if akilli }}> Akıllı arama (yapay zeka)</label>
+    <button class="dugme" type="submit">Ara</button>
+    {% if sorgu %}<a class="dugme ikincil" href="{{ url_for('kitaplar') }}">Temizle</a>{% endif %}
+</form>
+
+{% if akilli_sonuclar is not none %}
+    <div class="bilgi-kutusu">Akıllı arama kitapları kelimeye göre değil, konuya göre bulur. “{{ sorgu }}” için en ilgili kitaplar:</div>
+    <table class="tablo">
+        <thead><tr><th>Başlık</th><th>Yazar</th><th>Tür</th><th>Neden</th><th class="sag">Uygunluk</th></tr></thead>
+        <tbody>
+        {% for k in akilli_sonuclar %}
+            <tr>
+                <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
+                <td>{{ k.yazar }}</td>
+                <td class="ikincil-metin">{{ k.tur }}</td>
+                <td class="ikincil-metin">{{ k.neden }}{% if not k.rafta %} · <span class="dikkat">rafta yok</span>{% endif %}</td>
+                <td class="sag mono">%{{ (k.puan * 100)|round(0)|int }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="bos-satir">Bu konuyla ilgili kitap bulunamadı.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <table class="tablo">
+        <thead><tr><th style="width: 36%">Başlık</th><th>Yazar</th><th>Tür</th><th class="sag">Yıl</th><th>Durum</th></tr></thead>
+        <tbody>
+        {% for k in kitaplar %}
+            <tr>
+                <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
+                <td>{{ k.yazar }}</td>
+                <td class="ikincil-metin">{{ k.tur or "—" }}</td>
+                <td class="sag mono">{{ k.yil or "—" }}</td>
+                <td>{{ durum(k, gecikmeler) }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="bos-satir">{% if sorgu %}“{{ sorgu }}” ile eşleşen kitap yok.{% else %}Henüz kitap eklenmemiş.{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

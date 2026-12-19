@@ -162,6 +162,17 @@ def test_uye_gecmisi_ve_elindekiler(db):
     assert os_.uye_gecmisi(db.b, db.mehmet) == []
 
 
+def test_kitap_gecmisi_eskiden_yeniye(db):
+    ilk = os_.odunc_ver(db.b, db.tek, db.ayse, bugun=GUN)
+    os_.iade_al(db.b, ilk, bugun=GUN + timedelta(days=2))
+    ikinci = os_.odunc_ver(db.b, db.tek, db.mehmet, bugun=GUN + timedelta(days=4))
+
+    gecmis = os_.kitap_gecmisi(db.b, db.tek)
+    assert [k["id"] for k in gecmis] == [ilk, ikinci]
+    assert gecmis[1]["ad"] == us.uye_getir(db.b, db.mehmet)["ad"]
+    assert os_.kitap_gecmisi(db.b, db.cok) == []
+
+
 def test_ornek_veride_gecikmeler_gorunur(dolu_db):
     # seed.py'deki 26, 11 ve 6 gün gecikmiş kayıtlar
     gunler = sorted(os_.gecikme_gunu(k) for k in os_.geciken_oduncler(dolu_db))

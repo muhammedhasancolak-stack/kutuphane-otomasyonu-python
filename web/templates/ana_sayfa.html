@@ -1,0 +1,77 @@
+{% extends "temel.html" %}
+{% block baslik %}Genel bakış{% endblock %}
+{% block icerik %}
+<div class="gezinti">Ana sayfa</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Genel bakış</h1>
+    </div>
+    <a class="dugme" href="{{ url_for('kitaplar') }}">Kitaplara git</a>
+</div>
+
+{% if ozet.kitap_cesidi == 0 %}
+<div class="bilgi-kutusu">Veritabanı boş. Örnek veriyi yüklemek için proje klasöründe <span class="mono">python seed.py</span> komutunu çalıştırın.</div>
+{% endif %}
+
+<section class="ozet" aria-label="Özet">
+    <div>
+        <div class="etiket">Kitap çeşidi</div>
+        <div class="sayi">{{ ozet.kitap_cesidi }} <small>{{ ozet.toplam_kopya }} kopya</small></div>
+    </div>
+    <div>
+        <div class="etiket">Rafta</div>
+        <div class="sayi">{{ ozet.raftaki }} <small>%{{ (100 - ozet.doluluk_yuzde)|round(0)|int }}</small></div>
+    </div>
+    <div>
+        <div class="etiket">Üyelerdeki kitap</div>
+        <div class="sayi">{{ ozet.aktif_odunc }} <small>{{ ozet.uye_sayisi }} üye</small></div>
+    </div>
+    <div>
+        <div class="etiket">Gecikmede</div>
+        <div class="sayi {{ 'gecikme' if ozet.geciken }}">{{ ozet.geciken }} <small>{{ ozet.bekleyen_ceza|para }}</small></div>
+    </div>
+</section>
+
+<div class="iki-sutun">
+    <section>
+        <div class="bolum-basi"><h2>Gecikmedeki kitaplar</h2></div>
+        <table class="tablo">
+            <thead>
+                <tr><th>Kitap</th><th>Üye</th><th>Son teslim</th><th class="sag">Durum</th></tr>
+            </thead>
+            <tbody>
+            {% for g in gecikenler %}
+                <tr>
+                    <td class="baslik-hucre">{{ g.baslik }}</td>
+                    <td>{{ g.uye }}<br><span class="mono ikincil-metin">{{ g.telefon or "" }}</span></td>
+                    <td class="mono">{{ g.son_teslim|tarih }}</td>
+                    <td class="sag">
+                        <span class="etiket-gecikme">{{ g.gecikme_gunu }} gün gecikti</span><br>
+                        <span class="mono ikincil-metin">{{ g.tahmini_ceza|para }}</span>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="bos-satir">Gecikmede kitap yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <div class="bolum-basi"><h2>En çok okunanlar</h2></div>
+        <table class="tablo">
+            <thead><tr><th>Kitap</th><th class="sag">Okunma</th></tr></thead>
+            <tbody>
+            {% for k in populer %}
+                <tr>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="sag mono">{{ k.okunma }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2" class="bos-satir">Henüz ödünç kaydı yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+{% endblock %}
