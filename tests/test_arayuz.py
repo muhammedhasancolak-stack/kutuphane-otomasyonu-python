@@ -133,6 +133,24 @@ def test_uye_secince_gecmis_gorunur(app, dolu_db):
     assert "30,00 TL" in sekme.gecmis_cerceve.cget("text")
 
 
+def test_uye_sekmesinden_ceza_tahsil(app, mesajlar, dolu_db):
+    sekme = _sekme(app, "UyelerSekmesi")
+    kayit = dolu_db.execute(
+        "SELECT id, uye_id FROM odunc WHERE ceza > 0 AND ceza_odendi = 0").fetchone()
+    sekme.tablo.sec(kayit["uye_id"])
+    sekme.secildi(kayit["uye_id"])
+    assert "ödenmemiş" in sekme.gecmis_cerceve.cget("text")
+
+    sekme.ceza_tahsil()                                  # seçim yok → uyarı
+    assert mesajlar[-1][0] == "showerror"
+
+    sekme.gecmis.sec(kayit["id"])
+    sekme.ceza_tahsil()
+    assert dolu_db.execute("SELECT ceza_odendi FROM odunc WHERE id = ?",
+                           (kayit["id"],)).fetchone()[0] == 1
+    assert "ödenmemiş" not in sekme.gecmis_cerceve.cget("text")
+
+
 def test_raporlar_ve_hatali_tarih(app, mesajlar):
     sekme = _sekme(app, "RaporlarSekmesi")
     assert sekme.kart_degerleri["geciken"].cget("text") == "3"

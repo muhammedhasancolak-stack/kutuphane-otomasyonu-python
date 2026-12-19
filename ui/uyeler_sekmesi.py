@@ -47,6 +47,11 @@ class UyelerSekmesi(ttk.Frame):
         self.gecmis_cerceve.pack(fill="x", pady=(8, 0))
         self.gecmis = Tablo(self.gecmis_cerceve, GECMIS_SUTUNLARI, yukseklik=6)
         self.gecmis.pack(fill="x")
+        ceza_satiri = ttk.Frame(self.gecmis_cerceve)
+        ceza_satiri.pack(fill="x", pady=(6, 0))
+        ttk.Label(ceza_satiri, text="Sarı satır: cezası ödenmemiş kayıt", style="Soluk.TLabel").pack(side="left")
+        ttk.Button(ceza_satiri, text="Seçili kaydın cezasını tahsil et",
+                   command=self.ceza_tahsil).pack(side="right")
 
         self.form = Form(govde, "Üye bilgileri", [
             ("ad", "Ad *"), ("soyad", "Soyad *"), ("telefon", "Telefon"), ("eposta", "E-posta"),
@@ -96,9 +101,11 @@ class UyelerSekmesi(ttk.Frame):
         self.form.doldur(uye)
         kayitlar = odunc_servis.uye_gecmisi(self.b, uye_id)
         toplam_ceza = sum(k["ceza"] for k in kayitlar)
+        odenmemis = odunc_servis.uyenin_odenmemis_cezasi(self.b, uye_id)
         self.gecmis_cerceve.config(
             text=f"Ödünç geçmişi: {uye['ad']} {uye['soyad']}  "
-                 f"({len(kayitlar)} kayıt, toplam ceza {para(toplam_ceza)})"
+                 f"({len(kayitlar)} kayıt, toplam ceza {para(toplam_ceza)}"
+                 + (f", ödenmemiş {para(odenmemis)}" if odenmemis else "") + ")"
         )
         self.gecmis.doldur(
             kayitlar,
@@ -106,10 +113,12 @@ class UyelerSekmesi(ttk.Frame):
                 "verilis": tarih_goster(k["verilis_tarihi"]),
                 "son": tarih_goster(k["son_teslim"]),
                 "iade": tarih_goster(k["iade_tarihi"]) if k["iade_tarihi"] else "Üyede",
-                "ceza": para(k["ceza"]) if k["ceza"] else "-",
+                "ceza": (para(k["ceza"]) + ("" if k["ceza_odendi"] else " (ödenmedi)"))
+                        if k["ceza"] else "-",
             },
             etiket=lambda k: "gecikme" if k["iade_tarihi"] is None and odunc_servis.gecikme_gunu(k)
-            else ("soluk" if k["iade_tarihi"] else None),
+            else ("uyari" if k["ceza"] and not k["ceza_odendi"]
+                  else ("soluk" if k["iade_tarihi"] else None)),
         )
 
     def _form_degerleri(self):
@@ -140,6 +149,17 @@ class UyelerSekmesi(ttk.Frame):
         self.temizle()
         self.yenile()
         self.durum("Üye silindi.")
+
+    @guvenli
+    def ceza_tahsil(self):
+        odunc_id = self.gecmis.secili_id()
+        if odunc_id is None:
+            raise ValueError("Önce ödünç geçmişinden cezası ödenmemiş bir kayıt seçin.")
+        if not messagebox.askyesno("Ceza tahsili", "Bu kaydın cezası tahsil edildi olarak işaretlensin mi?"):
+            return
+        tutar = odunc_servis.ceza_ode(self.b, odunc_id)
+        self.yenile()
+        self.durum(f"{para(tutar)} ceza tahsil edildi.")
 
     def temizle(self):
         self.form.temizle()
