@@ -41,6 +41,21 @@ Videoda şunlar gösteriliyor:
 
 ## 🚀 Kurulum ve çalıştırma
 
+### Windows'ta tek tıkla kurulum
+
+1. GitHub sayfasında **Code → Download ZIP** ile projeyi indirin ve ZIP'i bir klasöre çıkarın (ör. `Belgeler`).
+2. `kurulum` klasöründeki **`Kur.bat`** dosyasına çift tıklayın.
+3. Betik şunları yapar:
+   - Python 3.10+ arar; yoksa kurmayı önerir.
+   - Sanal ortamı oluşturup paketleri yükler.
+   - Testleri çalıştırır.
+   - Masaüstüne iki kısayol koyar: **Kütüphane Otomasyonu** (uygulamayı açar) ve **Kütüphane Testleri** (testleri çalıştırır).
+
+> Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır** deyin.
+> Kurulumdan sonra proje klasörünü taşırsanız `Kur.bat`'ı tekrar çalıştırın.
+
+### Elle kurulum
+
 Gereksinim: Python 3.10 veya üzeri.
 
 ```powershell
@@ -110,6 +125,7 @@ python -m services.oneri_servis
 ```
 kutuphane-otomasyonu-python/
 ├── main.py                 # Uygulamayı başlatır (python main.py)
+├── kurulum/                # Windows: Kur.bat (tek tıkla kurulum + masaüstü kısayolu)
 ├── database.py             # SQLite bağlantısı, tablolar, Türkçe arama ve sıralama
 ├── seed.py                 # Örnek veri (kitaplar, üyeler, ödünç kayıtları)
 ├── demo.py                 # Yapılanları adım adım gösteren tanıtım betiği

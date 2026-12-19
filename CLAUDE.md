@@ -92,6 +92,11 @@ python demo.py                     # tanıtım demosu
 python -m pytest -q                # testler
 ```
 
+Windows'ta tek tıkla kurulum: `kurulum\Kur.bat` → `kurulum/kur.ps1` (Python bulur, venv +
+paketler, testler, masaüstüne "Kütüphane Otomasyonu" ve "Kütüphane Testleri" kısayolları).
+`kur.ps1` BOM'lu UTF-8 olmalı (Windows PowerShell 5.1 Türkçe karakterler için), `.bat`
+dosyaları CRLF ve sadece ASCII (`.gitattributes`).
+
 ## Git düzeni
 
 - Her aşama ayrı bir dalda geliştirilip `main`e `--no-ff` ile birleştirilir
