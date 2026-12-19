@@ -6,6 +6,8 @@ Roller: 'yonetici' (tüm işlemler) ve 'uye' (bir üye kaydına bağlı, sadece 
 Kural ihlallerinde Türkçe mesajlı ValueError fırlatılır.
 """
 
+from datetime import date
+
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from database import tr_kucuk
@@ -70,8 +72,10 @@ def hesap_olustur(baglanti, kullanici_adi, sifre, rol, uye_id=None):
         uye_id = None
 
     imlec = baglanti.execute(
-        "INSERT INTO kullanicilar (kullanici_adi, sifre_hash, rol, uye_id) VALUES (?, ?, ?, ?)",
-        (kullanici_adi, generate_password_hash(str(sifre)), rol, uye_id),
+        """INSERT INTO kullanicilar (kullanici_adi, sifre_hash, rol, uye_id, olusturma_tarihi)
+           VALUES (?, ?, ?, ?, ?)""",
+        (kullanici_adi, generate_password_hash(str(sifre)), rol, uye_id,
+         date.today().isoformat()),  # yerel tarih (date('now') UTC'dir)
     )
     baglanti.commit()
     return imlec.lastrowid

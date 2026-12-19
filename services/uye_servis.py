@@ -3,6 +3,8 @@
 Kural ihlallerinde ValueError fırlatılır; mesajı arayüzde doğrudan gösterilebilir.
 """
 
+from datetime import date
+
 from database import tr_kucuk
 from services import dogrulama
 
@@ -34,9 +36,11 @@ def uye_ekle(baglanti, ad, soyad, telefon=None, eposta=None):
     _eposta_kontrol(baglanti, eposta)
     telefon = dogrulama.telefon(telefon)
 
+    # Kayıt tarihi bilgisayarın yerel tarihiyle yazılır. (SQLite'ın date('now')
+    # fonksiyonu UTC kullanır; Türkiye'de gece 00:00-03:00 arası bir gün geri kalırdı.)
     imlec = baglanti.execute(
-        "INSERT INTO uyeler (ad, soyad, telefon, eposta) VALUES (?, ?, ?, ?)",
-        (str(ad).strip(), str(soyad).strip(), telefon, eposta),
+        "INSERT INTO uyeler (ad, soyad, telefon, eposta, kayit_tarihi) VALUES (?, ?, ?, ?, ?)",
+        (str(ad).strip(), str(soyad).strip(), telefon, eposta, date.today().isoformat()),
     )
     baglanti.commit()
     return imlec.lastrowid
