@@ -31,14 +31,17 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 5. Yapay zeka: öneri, benzer kitaplar, akıllı arama (`services/oneri_servis.py`) + testler | Bitti |
 | 6. Tkinter arayüzü (`ui/`, `main.py`) + arayüz testleri | Bitti |
 | 7. Web arayüzü v2 (`web/`, `web_baslat.py`): tüm sayfalar, giriş/roller, ceza ödeme, doğrulama | Bitti |
-| 8. Yeni demo videosu (`demo.py` sadece 1-2. aşama), isteğe bağlı canlıya alma | **Sıradaki** |
+| 8. Ek işler: Tkinter ceza tahsili, akıllı arama değerlendirmesi (`yz_degerlendirme.py`), canlıya alma hazırlığı (`wsgi.py`, `render.yaml`) | Bitti |
+| 9. Yeni demo videosu (kullanıcı çekecek), isteğe bağlı Render'da yayınlama (kullanıcının hesabıyla) | **Sıradaki** |
 
-Testler: 217 test, hepsi geçiyor (`python -m pytest -q`). 10'u Tkinter testi; Tkinter ya da
+Testler: 223 test, hepsi geçiyor (`python -m pytest -q`). 10'u Tkinter testi; Tkinter ya da
 ekran yoksa otomatik atlanır.
 Uygulama: v1 `python main.py` (Tkinter), v2 `python web_baslat.py` (Flask, 127.0.0.1:5050).
 Demo hesaplar `seed.py` → `DEMO_HESAPLAR` (README'de belgeli).
-Bilinen sınırlama (kullanıcı not aldı, sonra bakılacak): akıllı arama "uzay yolculuğu" gibi
-sorgularda alakasız kitapları (Simyacı) üst sıralara getirebiliyor.
+Akıllı arama değerlendirmesi: `python yz_degerlendirme.py` (20 sorgu; P@3 0,90, MRR 1,00).
+Tür geri beslemesi + göreli eşik denendi, ayrı sorgularda isabeti düşürdüğü için alınmadı.
+Akıllı aramayı değiştirirsen bu betikle ölç; `tests/test_yz_degerlendirme.py` gerileme testi.
+Kayıt/oluşturma tarihleri Python'da `date.today()` ile yazılır; SQLite `date('now')` UTC'dir.
 Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_servis` ve
 `python -m services.oneri_servis`.
 
