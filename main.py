@@ -33,4 +33,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        # Masaüstü kısayolu pythonw ile açar (konsol yok); hata sessizce kaybolmasın.
+        import traceback
+        messagebox.showerror("Beklenmeyen hata", traceback.format_exc())
+        raise
