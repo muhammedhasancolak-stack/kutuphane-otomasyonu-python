@@ -7,10 +7,7 @@ Tarihler bugüne göre hesaplanır; böylece gecikmiş kayıtlar her zaman gecik
 from datetime import date, timedelta
 
 from database import baglanti_al, tablolari_olustur
-
-# Not: Bu iki kural 3. aşamada odunc_servis.py'ye taşınacak.
-ODUNC_SURESI_GUN = 14
-GUNLUK_CEZA = 5.0
+from services.odunc_servis import ODUNC_SURESI_GUN, ceza_hesapla
 
 # (başlık, yazar, tür, yıl, açıklama, toplam adet)
 KITAPLAR = [
@@ -215,9 +212,7 @@ def veri_yukle(baglanti, bugun=None):
         son_teslim = verilis + timedelta(days=ODUNC_SURESI_GUN)
         iade = None if iade_gun_once is None else bugun - timedelta(days=iade_gun_once)
 
-        ceza = 0.0
-        if iade is not None and iade > son_teslim:
-            ceza = (iade - son_teslim).days * GUNLUK_CEZA
+        ceza = ceza_hesapla(son_teslim, iade) if iade is not None else 0.0
 
         baglanti.execute(
             """INSERT INTO odunc (kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi, ceza)
