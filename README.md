@@ -24,7 +24,8 @@ Videoda şunlar gösteriliyor:
 | Ödünç verme ve iade | Stok takibi, teslim tarihi, gecikme kontrolü, kitap sınırı | ✅ |
 | Gecikme cezası | Teslim tarihi geçince gün başına ceza hesabı | ✅ |
 | Raporlar | En çok okunan kitaplar, tür dağılımı, aktif üyeler, gecikmedekiler, cezalar, genel özet | ✅ |
-| Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir (TF-IDF + kosinüs benzerliği) | ⬜ |
+| Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir, nedenini açıklar (TF-IDF + kosinüs benzerliği) | ✅ |
+| Akıllı arama (YZ) | "cinayet dedektif", "uzay yolculuğu" gibi konu ifadeleriyle arama | ✅ |
 | Masaüstü arayüz | Tkinter ile sekmeli arayüz | ⬜ |
 
 ## 🛠️ Teknolojiler
@@ -59,8 +60,9 @@ python seed.py
 # 5. Tanıtım demosunu çalıştır
 python demo.py
 
-# 6. Raporları konsolda görüntüle
+# 6. Raporları ve yapay zeka önerilerini konsolda görüntüle
 python -m services.rapor_servis
+python -m services.oneri_servis
 ```
 
 > `Activate.ps1` çalıştırılırken "betik çalıştırma devre dışı" hatası alınırsa önce şu komutu çalıştırın:
@@ -81,13 +83,15 @@ kutuphane-otomasyonu-python/
 │   ├── kitap_servis.py
 │   ├── uye_servis.py
 │   ├── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
-│   └── rapor_servis.py     # Raporlar ve istatistikler (sadece okuma)
+│   ├── rapor_servis.py     # Raporlar ve istatistikler (sadece okuma)
+│   └── oneri_servis.py     # Yapay zeka: öneri, benzer kitaplar, akıllı arama
 ├── tests/                  # pytest testleri
 │   ├── conftest.py
 │   ├── test_kitap_servis.py
 │   ├── test_uye_servis.py
 │   ├── test_odunc_servis.py
-│   └── test_rapor_servis.py
+│   ├── test_rapor_servis.py
+│   └── test_oneri_servis.py
 ├── docs/
 │   ├── kutuphane-proje-plani.pdf   # Proje planı
 │   ├── akis-diyagramlari.md        # Ödünç ve iade akışları
@@ -112,6 +116,22 @@ Kod üç katmana ayrılmıştır:
 | `kitaplar` | id, isbn, baslik, yazar, tur, yil, aciklama, toplam_adet, mevcut_adet |
 | `uyeler` | id, ad, soyad, telefon, eposta, kayit_tarihi |
 | `odunc` | id, kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi, ceza |
+
+## 🤖 Yapay zeka: öneri sistemi nasıl çalışır?
+
+1. Her kitap için bir metin oluşturulur: **başlık + yazar + tür + açıklama**.
+2. **TF-IDF** bu metinleri sayı vektörlerine çevirir. Bir kitapta sık geçen ama diğerlerinde az geçen ifadeler ("ejderha", "dedektif") yüksek ağırlık alır.
+3. Metin kelimeler yerine **3-5 harflik parçalara** bölünür. Böylece Türkçe ekler sorun olmaz: "dedektif" araması, açıklamasında "dedektiflik" geçen kitabı da bulur.
+4. İki kitap arasındaki **kosinüs benzerliği** 0 ile 1 arasında bir puandır; 1'e yaklaştıkça konuları benzer demektir.
+
+| Özellik | Fonksiyon | Açıklama |
+|---|---|---|
+| Kişisel öneri | `kitap_oner` | Üyenin okuduğu kitapların ortalaması "okuma zevki" kabul edilir; buna en çok benzeyen, okumadığı kitaplar önerilir. Her önerinin nedeni yazılır: *"'Hobbit' okuduğunuz için"* |
+| Yeni üye | `kitap_oner` | Hiç kitap almamış üyeye en çok okunan kitaplar önerilir (soğuk başlangıç sorunu) |
+| Benzer kitaplar | `benzer_kitaplar` | "Bunu okuyan şunları da sever" |
+| Akıllı arama | `akilli_ara` | Konu ifadesiyle arama; kelime birebir geçmese de benzer kitapları getirir |
+
+Örnek veride Ayşe'ye (Türk romanı okuyor) *Huzur* ve *Tehlikeli Oyunlar*, Elif'e (fantastik) *Rüzgârın Adı*, Can'a (popüler bilim) *Bencil Gen* önerilir.
 
 ## 📏 İş kuralları
 
@@ -139,7 +159,7 @@ python -m pytest -v
 
 Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Bu sayede ne birbirlerini ne de gerçek `kutuphane.db` dosyasını etkilerler.
 
-Şu an **68 test** bulunuyor. Kapsadıkları konular:
+Şu an **91 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
 - Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta
 - Türkçe harf duyarsız arama
@@ -147,6 +167,7 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - Ödünç geçmişi olan kayıtların silinememesi
 - Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), gecikmiş ve aktif ödünç listeleri
 - Raporların örnek veride doğru sonuç vermesi, tarih aralığı süzme, boş veritabanı
+- Önerilerin okunan türe uygun olması, okunan kitabın tekrar önerilmemesi, yeni üye, akıllı aramada Türkçe ekler
 
 ## 🗺️ Yol haritası
 
@@ -155,7 +176,7 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - [x] **2. Kitap ve üye servisleri:** ekleme, arama, güncelleme, silme ve testleri
 - [x] **3. Ödünç, iade ve gecikme cezası**
 - [x] **4. Raporlar ve istatistikler**
-- [ ] **5. Yapay zeka:** kitap öneri sistemi (TF-IDF)
+- [x] **5. Yapay zeka:** kitap öneri sistemi ve akıllı arama (TF-IDF)
 - [ ] **6. Tkinter arayüzü**
 - [ ] **7. Son düzenlemeler ve dokümantasyon**
 

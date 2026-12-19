@@ -25,12 +25,13 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 2. Kitap ve üye servisleri + testler | Bitti |
 | 3. Ödünç, iade, gecikme cezası (`services/odunc_servis.py`) + testler | Bitti |
 | 4. Raporlar ve istatistikler (`services/rapor_servis.py`) + testler | Bitti |
-| 5. Yapay zeka: kitap öneri sistemi | **Sıradaki** |
-| 6. Tkinter arayüzü | Yapılmadı |
+| 5. Yapay zeka: öneri, benzer kitaplar, akıllı arama (`services/oneri_servis.py`) + testler | Bitti |
+| 6. Tkinter arayüzü | **Sıradaki** |
 | 7. Son düzenlemeler, demo videosu, dokümantasyon | Yapılmadı |
 
-Testler: 68 test, hepsi geçiyor (`python -m pytest -q`).
-Raporları konsolda görmek için: `python seed.py` ve ardından `python -m services.rapor_servis`.
+Testler: 91 test, hepsi geçiyor (`python -m pytest -q`).
+Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_servis` ve
+`python -m services.oneri_servis`.
 
 ### Sıradaki aşamalar için notlar
 
@@ -38,13 +39,14 @@ Raporları konsolda görmek için: `python seed.py` ve ardından `python -m serv
   `hic_okunmayan_kitaplar`, `gecikme_raporu`, `ceza_raporu`, `genel_ozet`. Çoğu isteğe
   bağlı `baslangic`/`bitis` tarih aralığı alır. Plandaki "popülerlik analizi" bunlarla
   karşılandı. Öneri sistemi, yeni üyeye öneri için `en_cok_okunan_kitaplar` kullanabilir.
-- **5. Öneri sistemi** (`services/oneri_servis.py`): scikit-learn ile TF-IDF + kosinüs
-  benzerliği. Metin olarak `baslik + yazar + tur + aciklama` kullan. Üyenin okuduğu
-  kitaplara benzeyenleri öner, okuduklarını ve elindekileri çıkar. Hiç kaydı olmayan
-  üye için (örnek veride Emre Yıldız) en popüler kitapları öner. Plandaki "akıllı arama"
-  da aynı vektörlerle yapılabilir (sorguyu vektöre çevirip benzerlik).
+- **5. Öneri sistemi (bitti):** TF-IDF (`char_wb`, 3-5 harf, Türkçe eklere dayanıklı) +
+  kosinüs benzerliği. `kitap_oner(b, uye_id, limit, sadece_raftakiler)`,
+  `benzer_kitaplar(b, kitap_id)`, `akilli_ara(b, sorgu)`. Hepsi
+  `{"id","baslik","yazar","tur","rafta","puan","neden"}` sözlükleri döndürür; `neden`
+  arayüzde gösterilebilir. Geçmişi olmayan üyeye ve az benzer kitap varsa boş kalan
+  yerlere popüler kitaplar gelir. Model her çağrıda güncel veriden kurulur.
 - **6. Arayüz** (`ui/`): Tkinter, sekmeli (Kitaplar, Üyeler, Ödünç/İade, Raporlar,
-  Öneriler). Arayüz sadece servisleri çağırır; iş kuralı arayüze yazılmaz. Servislerin
+  Öneriler + akıllı arama kutusu). Arayüz sadece servisleri çağırır; iş kuralı arayüze yazılmaz. Servislerin
   fırlattığı `ValueError` mesajı doğrudan `messagebox` ile gösterilir.
 - **7.** `demo.py` ve README'yi yeni aşamalarla güncelle, yeni demo videosu çek.
 
