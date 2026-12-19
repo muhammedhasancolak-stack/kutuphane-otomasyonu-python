@@ -102,3 +102,21 @@ def test_olmayan_kitap(dolu_db):
     assert ks.kitap_getir(dolu_db, 9999) is None
     with pytest.raises(ValueError, match="bulunamadı"):
         ks.kitap_sil(dolu_db, 9999)
+
+
+# --- Türkçe sıralama ---
+
+def test_liste_turk_alfabesine_gore_sirali(dolu_db):
+    basliklar = [k["baslik"] for k in ks.kitaplari_listele(dolu_db)]
+    # Ç, C'den sonra D'den önce; İ, I/ı'dan sonra J'den önce gelmeli (sona düşmemeli).
+    assert basliklar.index("Cesur Yeni Dünya") < basliklar.index("Çalıkuşu") < basliklar.index("Dönüşüm")
+    assert basliklar.index("Huzur") < basliklar.index("İnce Memed") < basliklar.index("Kar")
+    assert basliklar[-1] == "Zamanın Kısa Tarihi"
+
+
+def test_tr_sirala_anahtari():
+    from database import tr_sirala_anahtari
+    kelimeler = ["zeytin", "Çam", "ılık", "İnce", "cam", "Şeker", "su", "öykü", "ok", "Ağaç"]
+    assert sorted(kelimeler, key=tr_sirala_anahtari) == [
+        "Ağaç", "cam", "Çam", "ılık", "İnce", "ok", "öykü", "su", "Şeker", "zeytin",
+    ]

@@ -38,7 +38,7 @@ def kitap_getir(baglanti, kitap_id):
 
 
 def kitaplari_listele(baglanti):
-    return baglanti.execute("SELECT * FROM kitaplar ORDER BY baslik").fetchall()
+    return baglanti.execute("SELECT * FROM kitaplar ORDER BY baslik COLLATE TURKCE").fetchall()
 
 
 def kitap_ara(baglanti, metin):
@@ -48,7 +48,7 @@ def kitap_ara(baglanti, metin):
         """SELECT * FROM kitaplar
            WHERE tr_kucuk(baslik) LIKE ? OR tr_kucuk(yazar) LIKE ?
               OR tr_kucuk(tur) LIKE ? OR tr_kucuk(isbn) LIKE ?
-           ORDER BY baslik""",
+           ORDER BY baslik COLLATE TURKCE""",
         (aranan, aranan, aranan, aranan),
     ).fetchall()
 

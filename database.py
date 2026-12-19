@@ -18,6 +18,36 @@ def tr_kucuk(metin):
     return str(metin).replace("İ", "i").replace("I", "ı").lower()
 
 
+# Türk alfabesi sırası (q, w, x yabancı kelimeler için uygun yerlere eklendi).
+_ALFABE = "abcçdefgğhıijklmnoöpqrsştuüvwxyz"
+_SIRA = {harf: i for i, harf in enumerate(_ALFABE)}
+# Şapkalı harfler, şapkasız halleriyle aynı sırada sayılır.
+_SAPKASIZ = str.maketrans("âîû", "aiu")
+
+
+def tr_sirala_anahtari(metin):
+    """Türk alfabesine göre sıralama anahtarı.
+
+    Örnek: sorted(basliklar, key=tr_sirala_anahtari)
+    Rakam ve işaretler harflerden önce gelir; büyük/küçük harf farkı gözetilmez.
+    """
+    if metin is None:
+        return ()
+    anahtar = []
+    for harf in tr_kucuk(metin).translate(_SAPKASIZ):
+        if harf in _SIRA:
+            anahtar.append(100 + _SIRA[harf])
+        else:
+            anahtar.append(ord(harf) if ord(harf) < 100 else 99)
+    return tuple(anahtar)
+
+
+def _turkce_karsilastir(a, b):
+    """SQLite için Türkçe karşılaştırma: ORDER BY baslik COLLATE TURKCE"""
+    ka, kb = tr_sirala_anahtari(a), tr_sirala_anahtari(b)
+    return (ka > kb) - (ka < kb)
+
+
 def baglanti_al(db_yolu=DB_YOLU):
     """Veritabanına bağlanır ve bağlantıyı döndürür.
 
@@ -30,6 +60,8 @@ def baglanti_al(db_yolu=DB_YOLU):
     baglanti.execute("PRAGMA foreign_keys = ON")
     # SQL içinde tr_kucuk(baslik) şeklinde kullanılabilsin diye kaydediyoruz.
     baglanti.create_function("tr_kucuk", 1, tr_kucuk, deterministic=True)
+    # SQLite'ın varsayılan sıralaması "Çalıkuşu"nu "Z"den sonraya koyar; Türkçe sıralama:
+    baglanti.create_collation("TURKCE", _turkce_karsilastir)
     return baglanti
 
 
