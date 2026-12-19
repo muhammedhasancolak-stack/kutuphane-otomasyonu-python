@@ -21,8 +21,8 @@ Videoda şunlar gösteriliyor:
 | Kitap yönetimi | Ekleme, listeleme, arama, güncelleme, silme | ✅ |
 | Üye yönetimi | Ekleme, listeleme, arama, güncelleme, silme | ✅ |
 | Türkçe arama | `İ/i`, `I/ı`, `Ü/ü` gibi harflerde büyük/küçük harf farkı gözetmez | ✅ |
-| Ödünç verme ve iade | Stok takibi, teslim tarihi, gecikme kontrolü | ⬜ |
-| Gecikme cezası | Teslim tarihi geçince gün başına ceza hesabı | ⬜ |
+| Ödünç verme ve iade | Stok takibi, teslim tarihi, gecikme kontrolü, kitap sınırı | ✅ |
+| Gecikme cezası | Teslim tarihi geçince gün başına ceza hesabı | ✅ |
 | Raporlar | En çok okunan kitaplar, aktif üyeler, gecikmedekiler | ⬜ |
 | Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir (TF-IDF + kosinüs benzerliği) | ⬜ |
 | Masaüstü arayüz | Tkinter ile sekmeli arayüz | ⬜ |
@@ -76,13 +76,18 @@ kutuphane-otomasyonu-python/
 ├── demo.py                 # Yapılanları adım adım gösteren tanıtım betiği
 ├── services/               # İş kuralları (arayüzden bağımsız)
 │   ├── kitap_servis.py
-│   └── uye_servis.py
+│   ├── uye_servis.py
+│   └── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
 ├── tests/                  # pytest testleri
 │   ├── conftest.py
 │   ├── test_kitap_servis.py
-│   └── test_uye_servis.py
+│   ├── test_uye_servis.py
+│   └── test_odunc_servis.py
 ├── docs/
-│   └── demo-asama-1-2.mp4  # Demo videosu
+│   ├── kutuphane-proje-plani.pdf   # Proje planı
+│   ├── akis-diyagramlari.md        # Ödünç ve iade akışları
+│   ├── veritabani-tasarimi.md      # Tablolar ve ilişkiler
+│   └── demo-asama-1-2.mp4          # Demo videosu
 ├── requirements.txt
 └── pytest.ini
 ```
@@ -112,13 +117,14 @@ Kod üç katmana ayrılmıştır:
 - Kitabın toplam adedi değişince raftaki adet de otomatik olarak güncellenir. Toplam adet, o an üyelerde olan kopya sayısının altına düşürülemez.
 - Ödünç geçmişi olan kitap ya da üye, eski kayıtlar bozulmasın diye silinemez.
 - Veritabanı kısıtları sayesinde raftaki adet ne eksiye düşebilir ne de toplam adedi aşabilir.
+- Ödünç süresi **14 gün**. Son teslim günü iade eden üye ceza ödemez.
+- Gecikme cezası **günde 5 TL**, iade anında hesaplanıp kaydedilir.
+- Bir üye aynı anda en fazla **3 kitap** alabilir.
+- Gecikmiş kitabı olan üye yeni kitap alamaz.
+- Rafta olmayan kitap ödünç verilemez. Aynı kitap iade edilmeden aynı üyeye tekrar verilemez.
+- Bir kitap iki kez iade edilemez; iade tarihi veriliş tarihinden önce olamaz.
 
-**Planlananlar (3. aşama):**
-- Ödünç süresi **14 gün**
-- Gecikme cezası **günde 5 TL**
-- Bir üye aynı anda en fazla **3 kitap** alabilir
-- Gecikmiş kitabı olan üye yeni kitap alamaz
-- Stokta olmayan kitap ödünç verilemez
+Kurallardaki sayılar `services/odunc_servis.py` dosyasının başında tek yerde tanımlıdır.
 
 ## 🧪 Testler
 
@@ -128,19 +134,20 @@ python -m pytest -v
 
 Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Bu sayede ne birbirlerini ne de gerçek `kutuphane.db` dosyasını etkilerler.
 
-Şu an **33 test** bulunuyor. Kapsadıkları konular:
+Şu an **55 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
 - Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta
 - Türkçe harf duyarsız arama
 - Stok güncelleme kuralları
 - Ödünç geçmişi olan kayıtların silinememesi
+- Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), gecikmiş ve aktif ödünç listeleri
 
 ## 🗺️ Yol haritası
 
 - [x] **0. Kurulum:** git, sanal ortam, bağımlılıklar
 - [x] **1. Veritabanı:** tablolar, kısıtlar, örnek veri
 - [x] **2. Kitap ve üye servisleri:** ekleme, arama, güncelleme, silme ve testleri
-- [ ] **3. Ödünç, iade ve gecikme cezası**
+- [x] **3. Ödünç, iade ve gecikme cezası**
 - [ ] **4. Raporlar ve istatistikler**
 - [ ] **5. Yapay zeka:** kitap öneri sistemi (TF-IDF)
 - [ ] **6. Tkinter arayüzü**
