@@ -48,6 +48,7 @@ def detay(uye_id):
         elindeki=[{"kayit": k, "gecikme": odunc_servis.gecikme_gunu(k)} for k in elindeki],
         gecmis=gecmis,
         toplam_ceza=sum(k["ceza"] or 0 for k in gecmis),
+        odenmemis=odunc_servis.uyenin_odenmemis_cezasi(b, uye_id),
         oneriler=oneri_servis.kitap_oner(b, uye_id, limit=5),
     )
 

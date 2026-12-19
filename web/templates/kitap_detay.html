@@ -56,7 +56,7 @@
                 <tbody>
                 {% for k in gecmis %}
                     <tr>
-                        <td><a href="{{ url_for('uyeler.detay', uye_id=k.uye_id) }}">{{ k.ad }} {{ k.soyad }}</a></td>
+                        <td>{% if yonetici %}<a href="{{ url_for('uyeler.detay', uye_id=k.uye_id) }}">{{ k.ad }} {{ k.soyad }}</a>{% elif hesap and hesap.uye_id == k.uye_id %}Siz{% else %}<span class="ikincil-metin">Üye</span>{% endif %}</td>
                         <td class="mono">{{ k.verilis_tarihi|kisa_tarih }}</td>
                         <td class="mono">{{ k.son_teslim|kisa_tarih }}</td>
                         <td class="mono">{% if k.iade_tarihi %}{{ k.iade_tarihi|kisa_tarih }}{% else %}<span style="color: var(--gecikme)">—</span>{% endif %}</td>

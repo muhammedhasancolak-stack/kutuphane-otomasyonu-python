@@ -58,5 +58,15 @@ def iade(odunc_id):
     return donus("odunc.sayfa")
 
 
+@bp.route("/<int:odunc_id>/ceza-ode", methods=["POST"])
+def ceza_ode(odunc_id):
+    b = db()
+    tutar, tamam = islem(odunc_servis.ceza_ode, b, odunc_id)
+    if tamam:
+        flash(f"{tutar:,.2f} TL ceza tahsil edildi.".replace(",", "X").replace(".", ",").replace("X", "."),
+              "basari")
+    return donus("odunc.sayfa")
+
+
 def _secim_eksik():
     raise ValueError("Ödünç vermek için hem üye hem kitap seçin.")

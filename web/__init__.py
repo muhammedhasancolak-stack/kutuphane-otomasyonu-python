@@ -17,7 +17,7 @@ from web.ortak import baglantiyi_kapat
 def create_app(ayarlar=None):
     """Uygulamayı kurar. Testlerde ayarlar={"VERITABANI": <geçici dosya>, ...} verilir."""
     app = Flask(__name__)
-    app.config.from_mapping(VERITABANI=str(DB_YOLU), CSRF_KONTROL=True)
+    app.config.from_mapping(VERITABANI=str(DB_YOLU), CSRF_KONTROL=True, GIRIS_KONTROL=True)
     if ayarlar:
         app.config.from_mapping(ayarlar)
     if not app.config.get("SECRET_KEY"):
@@ -32,15 +32,30 @@ def create_app(ayarlar=None):
     _filtreleri_kaydet(app)
     _csrf_korumasi(app)
 
-    from web import genel, kitaplar, odunc, oneriler, raporlar, uyeler
-    for bolum in (genel, kitaplar, uyeler, odunc, raporlar, oneriler):
+    from web import genel, giris, kitaplar, odunc, oneriler, raporlar, uyeler
+    for bolum in (giris, genel, kitaplar, uyeler, odunc, raporlar, oneriler):
         app.register_blueprint(bolum.bp)
+
+    # Giriş ve rol kontrolü (web/giris.py). Testlerde GIRIS_KONTROL=False verilirse
+    # her istek yönetici yetkisiyle çalışır (sayfa testleri girişle uğraşmasın diye).
+    @app.before_request
+    def oturum_kontrolu():
+        if app.config["GIRIS_KONTROL"]:
+            return giris.giris_kontrolu()
+        return None
 
     @app.context_processor
     def ortak_degiskenler():
-        # yonetici: yazma düğmelerini (ekle, düzenle, sil, ödünç, iade) gösterip gizler.
-        # Giriş ekranı eklenene kadar geçici olarak hep True.
-        return {"aktif_bolum": request.blueprint, "yonetici": True}
+        degiskenler = {"aktif_bolum": request.blueprint}
+        if app.config["GIRIS_KONTROL"]:
+            degiskenler.update(giris.sablon_degiskenleri())
+        else:
+            degiskenler.update({"hesap": None, "yonetici": True})
+        return degiskenler
+
+    @app.errorhandler(403)
+    def yetkisiz(_hata):
+        return render_template("bulunamadi.html", mesaj="Bu işlem için yetkiniz yok."), 403
 
     @app.errorhandler(404)
     def bulunamadi(_hata):

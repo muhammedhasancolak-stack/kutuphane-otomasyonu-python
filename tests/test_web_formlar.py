@@ -27,7 +27,7 @@ def _veritabani_hazirla(tmp_path):
 @pytest.fixture
 def istemci(tmp_path):
     yol = _veritabani_hazirla(tmp_path)
-    app = create_app({"TESTING": True, "VERITABANI": yol,
+    app = create_app({"TESTING": True, "VERITABANI": yol, "GIRIS_KONTROL": False,
                       "SECRET_KEY": "test", "CSRF_KONTROL": False})
     return app.test_client()
 
@@ -292,7 +292,7 @@ def test_iki_kez_iade_hata_verir(istemci):
 
 def test_csrf_anahtarsiz_post_reddedilir(tmp_path):
     yol = _veritabani_hazirla(tmp_path)
-    app = create_app({"TESTING": True, "VERITABANI": yol, "SECRET_KEY": "test", "CSRF_KONTROL": True})
+    app = create_app({"TESTING": True, "VERITABANI": yol, "GIRIS_KONTROL": False, "SECRET_KEY": "test", "CSRF_KONTROL": True})
     istemci = app.test_client()
     once = len(_sorgu(istemci, "SELECT 1 FROM kitaplar"))
     cevap = istemci.post("/kitaplar/yeni", data={"baslik": "X", "yazar": "Y", "adet": "1"})
@@ -302,7 +302,7 @@ def test_csrf_anahtarsiz_post_reddedilir(tmp_path):
 
 def test_csrf_anahtarli_post_kabul_edilir(tmp_path):
     yol = _veritabani_hazirla(tmp_path)
-    app = create_app({"TESTING": True, "VERITABANI": yol, "SECRET_KEY": "test", "CSRF_KONTROL": True})
+    app = create_app({"TESTING": True, "VERITABANI": yol, "GIRIS_KONTROL": False, "SECRET_KEY": "test", "CSRF_KONTROL": True})
     istemci = app.test_client()
     istemci.get("/kitaplar/yeni")                 # oturuma anahtar yazılır
     with istemci.session_transaction() as oturum:

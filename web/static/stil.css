@@ -60,7 +60,7 @@ a { color: inherit; }
     font-weight: 600;
     text-decoration: none;
 }
-.menu { display: flex; gap: 26px; font-size: 14px; }
+.menu { display: flex; align-items: center; gap: 26px; font-size: 14px; }
 .menu a, .menu span { text-decoration: none; padding: 17px 0 15px; border-bottom: 2px solid transparent; }
 .menu a:hover { border-bottom-color: rgba(251, 246, 238, 0.5); }
 .menu a.secili { border-bottom-color: var(--ana-uzerinde); }
@@ -107,6 +107,7 @@ h2 {
     font-size: 14px;
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 .dugme:hover { background: var(--ana-koyu); }
 .dugme.ikincil { background: var(--yuzey); color: var(--murekkep); border-color: var(--cizgi-koyu); }
@@ -222,6 +223,8 @@ h2 {
 .oneri-listesi { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi); }
 .oneri-listesi li { padding: 10px 0; border-bottom: 1px solid var(--cizgi); display: flex; justify-content: space-between; gap: 12px; }
 .oneri-listesi a { font-family: var(--serif); font-size: 16px; text-decoration: none; }
+.oneri-listesi li > span:last-child { flex-shrink: 0; }
+.iki-sutun > *, .detay > * { min-width: 0; }
 .oneri-listesi a:hover { text-decoration: underline; }
 
 .bilgi-kutusu {
@@ -234,6 +237,13 @@ h2 {
 }
 
 .alt-not { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--cizgi); font-size: 13px; color: var(--soluk); }
+
+/* --- Oturum (menünün sağı) --- */
+.oturum { display: flex; align-items: center; gap: 10px; margin-left: 10px; padding-left: 18px; border-left: 1px solid rgba(251, 246, 238, 0.3); }
+.oturum-adi { font-family: var(--mono); font-size: 13px; opacity: 0.85; }
+.cikis-dugmesi { background: none; border: 1px solid rgba(251, 246, 238, 0.45); color: var(--ana-uzerinde); border-radius: 3px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.cikis-dugmesi:hover { background: rgba(251, 246, 238, 0.12); }
+.form-notu { margin-top: 12px; font-size: 13px; color: var(--ikincil); }
 
 /* --- Bildirim mesajları (flash) --- */
 .bildirim { padding: 10px 16px; margin-bottom: 16px; border: 1px solid var(--cizgi); border-left: 3px solid var(--ana); background: var(--yuzey); }

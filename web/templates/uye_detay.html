@@ -28,6 +28,8 @@
             <dd class="mono">{{ gecmis|length }} kez ödünç aldı</dd>
             <dt>Toplam ceza</dt>
             <dd class="mono">{{ toplam_ceza|para }}</dd>
+            <dt>Ödenmemiş ceza</dt>
+            <dd>{% if odenmemis %}<span class="etiket-gecikme">{{ odenmemis|para }}</span>{% else %}<span class="mono">yok</span>{% endif %}</dd>
         </dl>
 
         <div class="bolum-basi"><h2>Elindeki kitaplar</h2></div>
@@ -67,7 +69,9 @@
                     <td class="mono">{{ k.verilis_tarihi|tarih }}</td>
                     <td class="mono">{{ k.son_teslim|tarih }}</td>
                     <td class="mono">{% if k.iade_tarihi %}{{ k.iade_tarihi|tarih }}{% else %}<span class="dikkat">üyede</span>{% endif %}</td>
-                    <td class="sag mono">{% if k.ceza %}{{ k.ceza|para }}{% else %}—{% endif %}</td>
+                    <td class="sag mono">{% if k.ceza %}{{ k.ceza|para }}{% if not k.ceza_odendi %}
+                        {% if yonetici %}<br>{{ post_dugme(url_for('odunc.ceza_ode', odunc_id=k.id), 'Tahsil et', sinif='dugme kucuk', onay='Bu ceza tahsil edildi olarak işaretlensin mi?', donus=request.path) }}{% else %}<br><span class="dikkat">ödenmedi</span>{% endif %}
+                        {% endif %}{% else %}—{% endif %}</td>
                 </tr>
             {% else %}
                 <tr><td colspan="5" class="bos-satir">Bu üye henüz hiç kitap ödünç almadı.</td></tr>
