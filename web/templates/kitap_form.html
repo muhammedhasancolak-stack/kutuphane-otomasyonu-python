@@ -1,0 +1,55 @@
+{% extends "temel.html" %}
+{% block baslik %}{{ "Kitabı düzenle" if kitap else "Yeni kitap" }}{% endblock %}
+{% block icerik %}
+<div class="gezinti">
+    <a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('kitaplar.liste') }}">Kitaplar</a> /
+    {% if kitap %}<a href="{{ url_for('kitaplar.detay', kitap_id=kitap.id) }}">{{ kitap.baslik }}</a> / Düzenle{% else %}Yeni kitap{% endif %}
+</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>{{ "Kitabı düzenle" if kitap else "Yeni kitap" }}</h1>
+        <p class="aciklama">{% if kitap %}Bilgileri değiştirip kaydedin. Kopya sayısı, üyelerdeki kopyalardan az olamaz.{% else %}Başlık ve yazar zorunludur; diğer alanlar boş bırakılabilir.{% endif %}</p>
+    </div>
+</div>
+
+<form class="form-kutusu" method="post" action="{{ url_for('kitaplar.duzenle', kitap_id=kitap.id) if kitap else url_for('kitaplar.yeni') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    <div class="form-izgara">
+        <div class="alan genis">
+            <label for="baslik">Başlık</label>
+            <input id="baslik" name="baslik" value="{{ degerler.baslik }}" required maxlength="200" autofocus>
+        </div>
+        <div class="alan">
+            <label for="yazar">Yazar</label>
+            <input id="yazar" name="yazar" value="{{ degerler.yazar }}" required maxlength="120">
+        </div>
+        <div class="alan">
+            <label for="tur">Tür</label>
+            <input id="tur" name="tur" value="{{ degerler.tur }}" maxlength="60">
+            <span class="ipucu">Örnek: Roman, Bilim Kurgu, Tarih</span>
+        </div>
+        <div class="alan">
+            <label for="yil">Yayın yılı</label>
+            <input id="yil" name="yil" value="{{ degerler.yil }}" inputmode="numeric">
+        </div>
+        <div class="alan">
+            <label for="isbn">ISBN</label>
+            <input id="isbn" name="isbn" value="{{ degerler.isbn }}" maxlength="20" class="mono">
+        </div>
+        <div class="alan">
+            <label for="adet">Kopya sayısı</label>
+            <input id="adet" name="adet" value="{{ degerler.adet }}" inputmode="numeric">
+            {% if kitap %}<span class="ipucu">Şu an {{ kitap.toplam_adet - kitap.mevcut_adet }} kopya üyelerde.</span>{% endif %}
+        </div>
+        <div class="alan genis">
+            <label for="aciklama">Açıklama</label>
+            <textarea id="aciklama" name="aciklama">{{ degerler.aciklama }}</textarea>
+            <span class="ipucu">Yapay zeka önerileri ve benzer kitaplar bu açıklamayı kullanır.</span>
+        </div>
+    </div>
+    <div class="form-dugmeleri">
+        <button class="dugme" type="submit">{{ "Kaydet" if kitap else "Kitabı ekle" }}</button>
+        <a class="dugme ikincil" href="{{ url_for('kitaplar.detay', kitap_id=kitap.id) if kitap else url_for('kitaplar.liste') }}">Vazgeç</a>
+    </div>
+</form>
+{% endblock %}

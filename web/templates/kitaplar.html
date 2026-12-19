@@ -2,18 +2,19 @@
 {% from "_durum.html" import durum %}
 {% block baslik %}Kitaplar{% endblock %}
 {% block icerik %}
-<div class="gezinti"><a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a> / Kitaplar</div>
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / Kitaplar</div>
 <div class="sayfa-basi">
     <div>
         <h1>Kitaplar<span class="alt-bilgi">{{ toplam }} kayıt · {{ gecikmeler|length }} gecikme</span></h1>
     </div>
+    {% if yonetici %}<a class="dugme" href="{{ url_for('kitaplar.yeni') }}">Yeni kitap</a>{% endif %}
 </div>
 
-<form class="arama" method="get" action="{{ url_for('kitaplar') }}">
+<form class="arama" method="get" action="{{ url_for('kitaplar.liste') }}">
     <input type="search" name="q" value="{{ sorgu }}" placeholder="Başlık, yazar, tür ya da ISBN ara" aria-label="Kitap ara">
     <label class="secim"><input type="checkbox" name="akilli" value="1" {{ 'checked' if akilli }}> Akıllı arama (yapay zeka)</label>
     <button class="dugme" type="submit">Ara</button>
-    {% if sorgu %}<a class="dugme ikincil" href="{{ url_for('kitaplar') }}">Temizle</a>{% endif %}
+    {% if sorgu %}<a class="dugme ikincil" href="{{ url_for('kitaplar.liste') }}">Temizle</a>{% endif %}
 </form>
 
 {% if akilli_sonuclar is not none %}
@@ -23,7 +24,7 @@
         <tbody>
         {% for k in akilli_sonuclar %}
             <tr>
-                <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
+                <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
                 <td>{{ k.yazar }}</td>
                 <td class="ikincil-metin">{{ k.tur }}</td>
                 <td class="ikincil-metin">{{ k.neden }}{% if not k.rafta %} · <span class="dikkat">rafta yok</span>{% endif %}</td>
@@ -40,7 +41,7 @@
         <tbody>
         {% for k in kitaplar %}
             <tr>
-                <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
+                <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
                 <td>{{ k.yazar }}</td>
                 <td class="ikincil-metin">{{ k.tur or "—" }}</td>
                 <td class="sag mono">{{ k.yil or "—" }}</td>

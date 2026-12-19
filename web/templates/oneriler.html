@@ -1,0 +1,78 @@
+{% extends "temel.html" %}
+{% block baslik %}Öneriler{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / Öneriler{% if uye %} / {{ uye.ad }} {{ uye.soyad }}{% endif %}</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Kitap önerileri{% if uye %}<span class="alt-bilgi">{{ uye.ad }} {{ uye.soyad }}</span>{% endif %}</h1>
+        <p class="aciklama">Yapay zeka, üyenin okuduğu kitapların konu ve açıklamalarına bakarak benzer kitapları önerir.</p>
+    </div>
+</div>
+
+<form class="arac-cubugu" style="align-items: flex-end;" method="get" action="{{ url_for('oneriler.sayfa') }}">
+    <div class="alan">
+        <label for="uye">Üye</label>
+        <select id="uye" name="uye">
+            <option value="">Üye seçin</option>
+            {% for u in uyeler %}
+            <option value="{{ u.id }}" {{ 'selected' if uye and uye.id == u.id }}>{{ u.ad }} {{ u.soyad }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <label class="secim" style="padding-bottom: 9px;"><input type="checkbox" name="rafta" value="1" {{ 'checked' if sadece_raftakiler }}> Sadece raftaki kitaplar</label>
+    <button class="dugme" type="submit">Önerileri göster</button>
+</form>
+
+{% if not uye %}
+    <div class="bilgi-kutusu">Öneri görmek için bir üye seçin. Hiç kitap okumamış üyelere kütüphanenin en çok okunan kitapları önerilir.</div>
+{% else %}
+<div class="iki-sutun">
+    <section>
+        <div class="bolum-basi"><h2>Yapay zeka önerileri</h2>{% if sadece_raftakiler %}<span class="ikincil-metin">sadece raftakiler</span>{% endif %}</div>
+        <table class="tablo">
+            <thead><tr><th>Başlık</th><th>Yazar</th><th>Tür</th><th>Neden</th><th class="sag">Uygunluk</th>{% if yonetici %}<th></th>{% endif %}</tr></thead>
+            <tbody>
+            {% for k in oneriler %}
+                <tr>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a></td>
+                    <td>{{ k.yazar }}</td>
+                    <td class="ikincil-metin">{{ k.tur or "—" }}</td>
+                    <td class="ikincil-metin">{{ k.neden }}{% if not k.rafta %} · <span class="dikkat">rafta yok</span>{% endif %}</td>
+                    <td class="sag mono">{% if k.puan %}%{{ (k.puan * 100)|round(0)|int }}{% else %}—{% endif %}</td>
+                    {% if yonetici %}
+                    <td class="sag">
+                        {% if k.rafta %}
+                        <form method="post" action="{{ url_for('odunc.ver') }}" class="satir-ici">
+                            <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+                            <input type="hidden" name="uye_id" value="{{ uye.id }}">
+                            <input type="hidden" name="kitap_id" value="{{ k.id }}">
+                            <input type="hidden" name="donus" value="{{ request.full_path }}">
+                            <button type="submit" class="dugme kucuk">Ödünç ver</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ 6 if yonetici else 5 }}" class="bos-satir">Bu üye için öneri bulunamadı.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <div class="bolum-basi"><h2>Okudukları</h2><span class="mono ikincil-metin">{{ okuduklari|length }} kitap</span></div>
+        <ul class="oneri-listesi">
+        {% for k in okuduklari %}
+            <li>
+                <span><a href="{{ url_for('kitaplar.detay', kitap_id=k.kitap_id) }}">{{ k.baslik }}</a> <span class="ikincil-metin">· {{ k.yazar }}</span></span>
+                <span class="mono ikincil-metin">{% if k.iade_tarihi %}{{ k.verilis_tarihi|kisa_tarih }}{% else %}elinde{% endif %}</span>
+            </li>
+        {% else %}
+            <li class="ikincil-metin">Bu üye henüz kitap okumamış; öneriler popüler kitaplardan.</li>
+        {% endfor %}
+        </ul>
+    </section>
+</div>
+{% endif %}
+{% endblock %}

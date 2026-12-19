@@ -16,3 +16,6 @@ __pycache__/
 .vscode/
 .idea/
 Thumbs.db
+
+# Flask gizli anahtar ve sunucu dosyaları (repoya girmez)
+instance/

@@ -1,0 +1,85 @@
+{% extends "temel.html" %}
+{% from "_durum.html" import post_dugme %}
+{% block baslik %}Ödünç / İade{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / Ödünç / İade</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Ödünç / İade<span class="alt-bilgi">{{ kayitlar|length }} kitap {{ "gecikmede" if sadece_gecikenler else "üyelerde" }}</span></h1>
+    </div>
+</div>
+
+{% if yonetici %}
+<section>
+    <div class="bolum-basi"><h2>Ödünç ver</h2></div>
+    <form class="form-kutusu" method="post" action="{{ url_for('odunc.ver') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+        <div class="form-izgara">
+            <div class="alan">
+                <label for="uye_id">Üye</label>
+                <select id="uye_id" name="uye_id" required>
+                    <option value="">Üye seçin</option>
+                    {% for u in uyeler %}
+                    <option value="{{ u.id }}" {{ 'selected' if u.id == secili_uye }}>{{ u.ad }} {{ u.soyad }}{% if u.telefon %} · {{ u.telefon }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="alan">
+                <label for="kitap_id">Kitap (sadece raftakiler)</label>
+                <select id="kitap_id" name="kitap_id" required>
+                    <option value="">Kitap seçin</option>
+                    {% for k in kitaplar %}
+                    <option value="{{ k.id }}" {{ 'selected' if k.id == secili_kitap }}>{{ k.baslik }} · {{ k.yazar }} ({{ k.mevcut_adet }} rafta)</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <p class="ipucu ikincil-metin" style="margin: 12px 0 0; font-size: 13px;">
+            Ödünç süresi {{ kurallar.sure }} gün · gecikilen her gün için {{ kurallar.ceza|para }} ceza ·
+            bir üye aynı anda en fazla {{ kurallar.maks }} kitap alabilir · gecikmiş kitabı olan üyeye yeni kitap verilmez.
+        </p>
+        <div class="form-dugmeleri">
+            <button class="dugme" type="submit">Ödünç ver</button>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="yan-bolum">
+    <div class="bolum-basi"><h2>Üyelerdeki kitaplar</h2></div>
+    <div class="arac-cubugu">
+        <nav class="filtre" aria-label="Süzgeç">
+            <a href="{{ url_for('odunc.sayfa') }}" class="{{ 'secili' if not sadece_gecikenler }}">Hepsi</a>
+            <a href="{{ url_for('odunc.sayfa', gecikenler=1) }}" class="{{ 'secili' if sadece_gecikenler }}">Sadece gecikenler</a>
+        </nav>
+    </div>
+    {% set geri = url_for('odunc.sayfa', gecikenler=1) if sadece_gecikenler else url_for('odunc.sayfa') %}
+    <table class="tablo">
+        <thead><tr><th>Kitap</th><th>Üye</th><th>Verildi</th><th>Son teslim</th><th>Durum</th>{% if yonetici %}<th class="sag"></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for e in kayitlar %}
+            {% set k = e.kayit %}
+            <tr>
+                <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.kitap_id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                <td><a href="{{ url_for('uyeler.detay', uye_id=k.uye_id) }}">{{ k.ad }} {{ k.soyad }}</a></td>
+                <td class="mono">{{ k.verilis_tarihi|tarih }}</td>
+                <td class="mono">{{ k.son_teslim|tarih }}</td>
+                <td>
+                    {% if e.gecikme > 0 %}
+                        <span class="etiket-gecikme">{{ e.gecikme }} gün gecikti</span><br>
+                        <span class="mono ikincil-metin">{{ (e.gecikme * kurallar.ceza)|para }}</span>
+                    {% else %}
+                        <span class="ikincil-metin">Süresi içinde</span>
+                    {% endif %}
+                </td>
+                {% if yonetici %}
+                <td class="sag">{{ post_dugme(url_for('odunc.iade', odunc_id=k.id), "İade al", sinif="dugme ikincil kucuk", donus=geri) }}</td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr><td colspan="{{ 6 if yonetici else 5 }}" class="bos-satir">{% if sadece_gecikenler %}Gecikmede kitap yok.{% else %}Şu an üyelerde kitap yok.{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

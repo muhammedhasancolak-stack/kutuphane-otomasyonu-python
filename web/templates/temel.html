@@ -13,22 +13,40 @@
 <body>
     <header class="ust-menu">
         <div class="ust-menu-ic">
-            <a class="marka" href="{{ url_for('ana_sayfa') }}">Kütüphane Otomasyonu</a>
+            <a class="marka" href="{{ url_for('genel.ana_sayfa') }}">Kütüphane Otomasyonu</a>
             <nav class="menu">
-                <a href="{{ url_for('ana_sayfa') }}" class="{{ 'secili' if aktif_sayfa == 'ana_sayfa' }}">Genel bakış</a>
-                <a href="{{ url_for('kitaplar') }}" class="{{ 'secili' if aktif_sayfa in ('kitaplar', 'kitap_detay') }}">Kitaplar</a>
-                {# Bu sayfalar sıradaki adımlarda gelecek #}
-                <span class="pasif" title="Yakında">Üyeler</span>
-                <span class="pasif" title="Yakında">Ödünç / İade</span>
-                <span class="pasif" title="Yakında">Raporlar</span>
-                <span class="pasif" title="Yakında">Öneriler</span>
+                {% block menu %}
+                {% if yonetici %}
+                <a href="{{ url_for('genel.ana_sayfa') }}" class="{{ 'secili' if aktif_bolum == 'genel' }}">Genel bakış</a>
+                <a href="{{ url_for('kitaplar.liste') }}" class="{{ 'secili' if aktif_bolum == 'kitaplar' }}">Kitaplar</a>
+                <a href="{{ url_for('uyeler.liste') }}" class="{{ 'secili' if aktif_bolum == 'uyeler' }}">Üyeler</a>
+                <a href="{{ url_for('odunc.sayfa') }}" class="{{ 'secili' if aktif_bolum == 'odunc' }}">Ödünç / İade</a>
+                <a href="{{ url_for('raporlar.sayfa') }}" class="{{ 'secili' if aktif_bolum == 'raporlar' }}">Raporlar</a>
+                <a href="{{ url_for('oneriler.sayfa') }}" class="{{ 'secili' if aktif_bolum == 'oneriler' }}">Öneriler</a>
+                {% else %}
+                <a href="{{ url_for('kitaplar.liste') }}" class="{{ 'secili' if aktif_bolum == 'kitaplar' }}">Kitaplar</a>
+                <a href="{{ url_for('giris.hesabim') }}" class="{{ 'secili' if request.endpoint in ('giris.hesabim', 'giris.sifre') }}">Hesabım</a>
+                {% endif %}
+                {% if hesap %}
+                <form method="post" action="{{ url_for('giris.cikis') }}" class="satir-ici oturum">
+                    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+                    <span class="oturum-adi">{{ hesap.kullanici_adi }}</span>
+                    <button type="submit" class="cikis-dugmesi">Çıkış</button>
+                </form>
+                {% endif %}
+                {% endblock %}
             </nav>
         </div>
     </header>
 
     <main class="icerik">
+        {% with mesajlar = get_flashed_messages(with_categories=true) %}
+            {% for tur, mesaj in mesajlar %}
+                <div class="bildirim bildirim-{{ tur }}" role="{{ 'alert' if tur == 'hata' else 'status' }}">{{ mesaj }}</div>
+            {% endfor %}
+        {% endwith %}
         {% block icerik %}{% endblock %}
-        <p class="alt-not">Kütüphane Otomasyonu · v2 web arayüzü (önizleme)</p>
+        <p class="alt-not">Kütüphane Otomasyonu · v2 web arayüzü</p>
     </main>
 </body>
 </html>

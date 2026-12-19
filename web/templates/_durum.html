@@ -1,12 +1,22 @@
-{# Bir kitabın raf durumu: gecikme etiketi, rafta yok, az kaldı ya da tam. #}
+{# Bir kitabın raf durumu: raftaki adet ve varsa gecikme etiketi birlikte gösterilir. #}
 {% macro durum(kitap, gecikmeler) -%}
-    {% if kitap.id in gecikmeler %}
-        <span class="etiket-gecikme">{{ gecikmeler[kitap.id] }} gün gecikti</span>
-    {% elif kitap.mevcut_adet == 0 %}
+    {% if kitap.mevcut_adet == 0 %}
         <span class="mono dikkat">rafta yok</span>
     {% elif kitap.mevcut_adet < kitap.toplam_adet %}
         <span class="mono dikkat">{{ kitap.mevcut_adet }} / {{ kitap.toplam_adet }} rafta</span>
     {% else %}
         <span class="mono">{{ kitap.mevcut_adet }} / {{ kitap.toplam_adet }} rafta</span>
     {% endif %}
+    {% if kitap.id in gecikmeler %}
+        <span class="etiket-gecikme">{{ gecikmeler[kitap.id] }} gün gecikti</span>
+    {% endif %}
+{%- endmacro %}
+
+{# POST ile çalışan küçük düğme formu (silme, iade, ödeme). onay verilirse önce sorar. #}
+{% macro post_dugme(adres, yazi, sinif="dugme ikincil", onay=None, donus=None) -%}
+    <form method="post" action="{{ adres }}" class="satir-ici"{% if onay %} onsubmit="return confirm('{{ onay }}');"{% endif %}>
+        <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+        {% if donus %}<input type="hidden" name="donus" value="{{ donus }}">{% endif %}
+        <button type="submit" class="{{ sinif }}">{{ yazi }}</button>
+    </form>
 {%- endmacro %}

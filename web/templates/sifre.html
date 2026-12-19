@@ -1,0 +1,13 @@
+{% extends "temel.html" %}
+{% block baslik %}Şifre değiştir{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('giris.hesabim') }}">Hesabım</a> / Şifre değiştir</div>
+<div class="sayfa-basi"><h1>Şifre değiştir</h1></div>
+<form class="form-kutusu" method="post" style="max-width: 460px;">
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    <div class="alan"><label for="eski">Mevcut şifre</label><input id="eski" name="eski" type="password" autocomplete="current-password" required></div>
+    <div class="alan" style="margin-top: 14px;"><label for="yeni">Yeni şifre</label><input id="yeni" name="yeni" type="password" autocomplete="new-password" required><span class="ipucu">En az 6 karakter.</span></div>
+    <div class="alan" style="margin-top: 14px;"><label for="yeni_tekrar">Yeni şifre (tekrar)</label><input id="yeni_tekrar" name="yeni_tekrar" type="password" autocomplete="new-password" required></div>
+    <div class="form-dugmeleri"><button class="dugme" type="submit">Kaydet</button><a class="dugme ikincil" href="{{ url_for('giris.hesabim') }}">Vazgeç</a></div>
+</form>
+{% endblock %}

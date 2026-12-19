@@ -1,0 +1,22 @@
+{% extends "temel.html" %}
+{% block baslik %}Giriş{% endblock %}
+{% block menu %}{% endblock %}
+{% block icerik %}
+<div class="giris-kutusu">
+    <h1>Giriş</h1>
+    <p class="aciklama">Kütüphane Otomasyonu'na devam etmek için hesabınızla giriş yapın.</p>
+    <form method="post" action="{{ url_for('giris.giris') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+        <input type="hidden" name="sonraki" value="{{ sonraki }}">
+        <div class="alan">
+            <label for="kullanici_adi">Kullanıcı adı</label>
+            <input id="kullanici_adi" name="kullanici_adi" value="{{ kullanici_adi }}" autocomplete="username" required autofocus>
+        </div>
+        <div class="alan">
+            <label for="sifre">Şifre</label>
+            <input id="sifre" name="sifre" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="dugme" type="submit">Giriş yap</button>
+    </form>
+</div>
+{% endblock %}

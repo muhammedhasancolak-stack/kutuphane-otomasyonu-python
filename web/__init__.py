@@ -1,42 +1,109 @@
 """Web arayüzü (v2): Flask ile tarayıcıda çalışan kütüphane otomasyonu.
 
 Bu katman sadece servisleri çağırır; iş kuralları services/ içindedir.
+Sayfalar bölümlere (blueprint) ayrılmıştır: genel, kitaplar, uyeler, odunc, raporlar, oneriler.
 Çalıştırma: python web_baslat.py  (tarayıcıda http://127.0.0.1:5050 açılır)
 """
 
+import secrets
 from datetime import date
 
-from flask import Flask, abort, g, render_template, request
+from flask import Flask, abort, render_template, request, session
 
 from database import DB_YOLU, baglanti_al, tablolari_olustur
-from services import kitap_servis, odunc_servis, oneri_servis, rapor_servis
+from web.ortak import baglantiyi_kapat
 
 
 def create_app(ayarlar=None):
-    """Uygulamayı kurar. Testlerde ayarlar={"VERITABANI": <geçici dosya>} verilir."""
+    """Uygulamayı kurar. Testlerde ayarlar={"VERITABANI": <geçici dosya>, ...} verilir."""
     app = Flask(__name__)
-    app.config.from_mapping(VERITABANI=str(DB_YOLU))
+    app.config.from_mapping(VERITABANI=str(DB_YOLU), CSRF_KONTROL=True, GIRIS_KONTROL=True)
     if ayarlar:
         app.config.from_mapping(ayarlar)
+    if not app.config.get("SECRET_KEY"):
+        app.config["SECRET_KEY"] = _gizli_anahtar(app)
 
     # Tablolar yoksa oluştur (var olan veriye dokunmaz).
     b = baglanti_al(app.config["VERITABANI"])
     tablolari_olustur(b)
     b.close()
 
-    # --- Veritabanı bağlantısı: her istek kendi bağlantısını açar, istek bitince kapanır ---
-    def db():
-        if "baglanti" not in g:
-            g.baglanti = baglanti_al(app.config["VERITABANI"])
-        return g.baglanti
+    app.teardown_appcontext(baglantiyi_kapat)
+    _filtreleri_kaydet(app)
+    _csrf_korumasi(app)
 
-    @app.teardown_appcontext
-    def baglantiyi_kapat(_hata):
-        baglanti = g.pop("baglanti", None)
-        if baglanti is not None:
-            baglanti.close()
+    from web import genel, giris, kitaplar, odunc, oneriler, raporlar, uyeler
+    for bolum in (giris, genel, kitaplar, uyeler, odunc, raporlar, oneriler):
+        app.register_blueprint(bolum.bp)
 
-    # --- Şablonlarda kullanılan biçimlendirme filtreleri ---
+    # Giriş ve rol kontrolü (web/giris.py). Testlerde GIRIS_KONTROL=False verilirse
+    # her istek yönetici yetkisiyle çalışır (sayfa testleri girişle uğraşmasın diye).
+    @app.before_request
+    def oturum_kontrolu():
+        if app.config["GIRIS_KONTROL"]:
+            return giris.giris_kontrolu()
+        return None
+
+    @app.context_processor
+    def ortak_degiskenler():
+        degiskenler = {"aktif_bolum": request.blueprint}
+        if app.config["GIRIS_KONTROL"]:
+            degiskenler.update(giris.sablon_degiskenleri())
+        else:
+            degiskenler.update({"hesap": None, "yonetici": True})
+        return degiskenler
+
+    @app.errorhandler(403)
+    def yetkisiz(_hata):
+        return render_template("bulunamadi.html", mesaj="Bu işlem için yetkiniz yok."), 403
+
+    @app.errorhandler(404)
+    def bulunamadi(_hata):
+        return render_template("bulunamadi.html"), 404
+
+    @app.errorhandler(400)
+    def gecersiz_istek(_hata):
+        return render_template("bulunamadi.html", mesaj="Form süresi dolmuş olabilir. Sayfayı yenileyip tekrar deneyin."), 400
+
+    return app
+
+
+def _gizli_anahtar(app):
+    """Oturum çerezlerini imzalayan anahtar. Koda yazılmaz:
+    ortam değişkeninden (KUTUPHANE_GIZLI_ANAHTAR) ya da git dışındaki instance/ klasöründen gelir."""
+    import os
+
+    if os.environ.get("KUTUPHANE_GIZLI_ANAHTAR"):
+        return os.environ["KUTUPHANE_GIZLI_ANAHTAR"]
+    os.makedirs(app.instance_path, exist_ok=True)
+    dosya = os.path.join(app.instance_path, "gizli_anahtar.txt")
+    if not os.path.exists(dosya):
+        with open(dosya, "w", encoding="utf-8") as f:
+            f.write(secrets.token_hex(32))
+    with open(dosya, encoding="utf-8") as f:
+        return f.read().strip()
+
+
+def _csrf_korumasi(app):
+    """Basit CSRF koruması: her formda oturuma bağlı gizli bir anahtar bulunur.
+    Başka bir sitenin, kullanıcının adına form göndermesini engeller."""
+
+    def csrf_anahtari():
+        if "csrf" not in session:
+            session["csrf"] = secrets.token_hex(16)
+        return session["csrf"]
+
+    app.jinja_env.globals["csrf_anahtari"] = csrf_anahtari
+
+    @app.before_request
+    def csrf_kontrol():
+        if request.method == "POST" and app.config["CSRF_KONTROL"]:
+            gelen = request.form.get("csrf")
+            if not gelen or gelen != session.get("csrf"):
+                abort(400)
+
+
+def _filtreleri_kaydet(app):
     @app.template_filter("tarih")
     def tarih_filtresi(deger):
         """'2026-12-03' → '03.12.2026'"""
@@ -56,81 +123,3 @@ def create_app(ayarlar=None):
         """1234.5 → '1.234,50 TL'"""
         metin = f"{float(deger or 0):,.2f}"
         return metin.replace(",", "X").replace(".", ",").replace("X", ".") + " TL"
-
-    @app.context_processor
-    def ortak_degiskenler():
-        return {"aktif_sayfa": request.endpoint}
-
-    # --- Sayfalar ---
-    @app.route("/")
-    def ana_sayfa():
-        b = db()
-        return render_template(
-            "ana_sayfa.html",
-            ozet=rapor_servis.genel_ozet(b),
-            gecikenler=rapor_servis.gecikme_raporu(b),
-            populer=rapor_servis.en_cok_okunan_kitaplar(b, limit=5),
-        )
-
-    @app.route("/kitaplar")
-    def kitaplar():
-        b = db()
-        sorgu = request.args.get("q", "").strip()
-        akilli = request.args.get("akilli") == "1"
-
-        akilli_sonuclar = None
-        if sorgu and akilli:
-            akilli_sonuclar = oneri_servis.akilli_ara(b, sorgu, limit=10)
-            liste = []
-        elif sorgu:
-            liste = kitap_servis.kitap_ara(b, sorgu)
-        else:
-            liste = kitap_servis.kitaplari_listele(b)
-
-        return render_template(
-            "kitaplar.html",
-            kitaplar=liste,
-            akilli_sonuclar=akilli_sonuclar,
-            sorgu=sorgu,
-            akilli=akilli,
-            gecikmeler=_kitap_gecikmeleri(b),
-            toplam=len(kitap_servis.kitaplari_listele(b)),
-        )
-
-    @app.route("/kitaplar/<int:kitap_id>")
-    def kitap_detay(kitap_id):
-        b = db()
-        kitap = kitap_servis.kitap_getir(b, kitap_id)
-        if kitap is None:
-            abort(404)
-
-        gecmis = odunc_servis.kitap_gecmisi(b, kitap_id)
-        gecikenler = [k for k in gecmis
-                      if k["iade_tarihi"] is None and odunc_servis.gecikme_gunu(k) > 0]
-        uyari = None
-        if gecikenler:
-            gun = max(odunc_servis.gecikme_gunu(k) for k in gecikenler)
-            uyari = {"gun": gun, "ceza": gun * odunc_servis.GUNLUK_CEZA, "adet": len(gecikenler)}
-
-        return render_template(
-            "kitap_detay.html",
-            kitap=kitap,
-            gecmis=gecmis,
-            uyari=uyari,
-            benzerler=oneri_servis.benzer_kitaplar(b, kitap_id, limit=5),
-        )
-
-    @app.errorhandler(404)
-    def bulunamadi(_hata):
-        return render_template("bulunamadi.html"), 404
-
-    return app
-
-
-def _kitap_gecikmeleri(baglanti):
-    """{kitap_id: en uzun gecikme günü}: liste sayfasında satır başına sorgu atmamak için."""
-    sonuc = {}
-    for kayit in odunc_servis.geciken_oduncler(baglanti):
-        gun = odunc_servis.gecikme_gunu(kayit)
-        sonuc[kayit["kitap_id"]] = max(gun, sonuc.get(kayit["kitap_id"], 0))
-    return sonuc

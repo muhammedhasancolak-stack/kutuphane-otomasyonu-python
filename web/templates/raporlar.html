@@ -1,0 +1,171 @@
+{% extends "temel.html" %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+{# Özet şeridi burada 5 sütunlu (stil.css'teki .ozet 4 sütunlu). #}
+<style>
+    .ozet.bes-sutun { grid-template-columns: repeat(5, 1fr); }
+    @media (max-width: 900px) { .ozet.bes-sutun { grid-template-columns: repeat(2, 1fr); } }
+    .rapor-blok { margin-bottom: 28px; }
+</style>
+
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / Raporlar</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Raporlar<span class="alt-bilgi">{% if baslangic or bitis %}{{ baslangic|tarih if baslangic else "başlangıç" }} – {{ bitis|tarih if bitis else "bugün" }}{% else %}tüm zamanlar{% endif %}</span></h1>
+        <p class="aciklama">Okunma sayıları, tür dağılımı, en aktif üyeler ve cezalar seçilen tarih aralığına göre hesaplanır.</p>
+    </div>
+</div>
+
+<form class="arac-cubugu" style="align-items: flex-end;" method="get" action="{{ url_for('raporlar.sayfa') }}">
+    <div class="alan">
+        <label for="baslangic">Başlangıç</label>
+        <input type="date" id="baslangic" name="baslangic" value="{{ baslangic.isoformat() if baslangic else '' }}">
+    </div>
+    <div class="alan">
+        <label for="bitis">Bitiş</label>
+        <input type="date" id="bitis" name="bitis" value="{{ bitis.isoformat() if bitis else '' }}">
+    </div>
+    <button class="dugme" type="submit">Uygula</button>
+    {% if baslangic or bitis %}<a class="dugme ikincil" href="{{ url_for('raporlar.sayfa') }}">Temizle</a>{% endif %}
+</form>
+
+<section class="ozet bes-sutun" aria-label="Özet">
+    <div>
+        <div class="etiket">Kitap çeşidi</div>
+        <div class="sayi">{{ ozet.kitap_cesidi }} <small>{{ ozet.toplam_kopya }} kopya</small></div>
+    </div>
+    <div>
+        <div class="etiket">Rafta</div>
+        <div class="sayi">{{ ozet.raftaki }} <small>%{{ (100 - ozet.doluluk_yuzde)|round(0)|int }}</small></div>
+    </div>
+    <div>
+        <div class="etiket">Aktif ödünç</div>
+        <div class="sayi">{{ ozet.aktif_odunc }} <small>{{ ozet.toplam_odunc }} toplam</small></div>
+    </div>
+    <div>
+        <div class="etiket">Gecikmede</div>
+        <div class="sayi {{ 'gecikme' if ozet.geciken }}">{{ ozet.geciken }} <small>{{ ozet.bekleyen_ceza|para }}</small></div>
+    </div>
+    <div>
+        <div class="etiket">Ödenmemiş ceza</div>
+        <div class="sayi {{ 'gecikme' if ozet.odenmemis_ceza }}">{{ ozet.odenmemis_ceza|para }}</div>
+    </div>
+</section>
+
+<div class="iki-sutun rapor-blok">
+    <section>
+        <div class="bolum-basi"><h2>En çok okunan kitaplar</h2></div>
+        <table class="tablo">
+            <thead><tr><th>#</th><th>Kitap</th><th>Tür</th><th class="sag">Okunma</th></tr></thead>
+            <tbody>
+            {% for k in populer %}
+                <tr>
+                    <td class="mono ikincil-metin">{{ loop.index }}</td>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="ikincil-metin">{{ k.tur or "—" }}</td>
+                    <td class="sag mono">{{ k.okunma }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="bos-satir">Bu aralıkta ödünç kaydı yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <div class="bolum-basi"><h2>Tür dağılımı</h2></div>
+        <table class="tablo">
+            <thead><tr><th>Tür</th><th>Oran</th><th class="sag">Okunma</th></tr></thead>
+            <tbody>
+            {% for t in turler %}
+                <tr>
+                    <td>{{ t.tur }}</td>
+                    <td><div class="cubuk" title="%{{ t.yuzde }}"><span style="width: {{ t.yuzde }}%"></span></div></td>
+                    <td class="sag mono">{{ t.okunma }} <span class="ikincil-metin">%{{ t.yuzde }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3" class="bos-satir">Bu aralıkta ödünç kaydı yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<div class="iki-sutun rapor-blok">
+    <section>
+        <div class="bolum-basi"><h2>En aktif üyeler</h2></div>
+        <table class="tablo">
+            <thead><tr><th>Üye</th><th class="sag">Okunan</th><th class="sag">Elindeki</th><th class="sag">Toplam ceza</th></tr></thead>
+            <tbody>
+            {% for u in aktif_uyeler %}
+                <tr>
+                    <td><a href="{{ url_for('uyeler.detay', uye_id=u.id) }}">{{ u.ad }} {{ u.soyad }}</a></td>
+                    <td class="sag mono">{{ u.okunma }}</td>
+                    <td class="sag mono">{{ u.elindeki }}</td>
+                    <td class="sag mono">{% if u.toplam_ceza %}{{ u.toplam_ceza|para }}{% else %}—{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="bos-satir">Bu aralıkta ödünç kaydı yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <div class="bolum-basi"><h2>Hiç okunmayan kitaplar</h2><span class="mono ikincil-metin">{{ okunmayanlar|length }} kitap</span></div>
+        <table class="tablo">
+            <thead><tr><th>Kitap</th><th>Tür</th></tr></thead>
+            <tbody>
+            {% for k in okunmayanlar %}
+                <tr>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="ikincil-metin">{{ k.tur or "—" }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="2" class="bos-satir">Bütün kitaplar en az bir kez okunmuş.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section class="rapor-blok">
+    <div class="bolum-basi"><h2>Gecikme raporu</h2><span class="ikincil-metin">Bugün itibarıyla, tarih aralığından bağımsız</span></div>
+    <table class="tablo">
+        <thead><tr><th>Kitap</th><th>Üye</th><th>Telefon</th><th>Son teslim</th><th class="sag">Gecikme</th><th class="sag">Bugün iade etse</th></tr></thead>
+        <tbody>
+        {% for g in gecikenler %}
+            <tr>
+                <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=g.kitap_id) }}">{{ g.baslik }}</a></td>
+                <td><a href="{{ url_for('uyeler.detay', uye_id=g.uye_id) }}">{{ g.uye }}</a></td>
+                <td class="mono ikincil-metin">{{ g.telefon or "—" }}</td>
+                <td class="mono">{{ g.son_teslim|tarih }}</td>
+                <td class="sag"><span class="etiket-gecikme">{{ g.gecikme_gunu }} gün gecikti</span></td>
+                <td class="sag mono">{{ g.tahmini_ceza|para }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="bos-satir">Gecikmede kitap yok.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="rapor-blok">
+    <div class="bolum-basi"><h2>Ceza raporu</h2><span class="ikincil-metin">İade sırasında yazılan cezalar (iade tarihine göre)</span></div>
+    <table class="tablo">
+        <thead><tr><th>Üye</th><th class="sag">Gecikmeli iade</th><th class="sag">Toplam ceza</th><th class="sag">Ödenmemiş</th></tr></thead>
+        <tbody>
+        {% for c in cezalar %}
+            <tr>
+                <td><a href="{{ url_for('uyeler.detay', uye_id=c.id) }}">{{ c.ad }} {{ c.soyad }}</a></td>
+                <td class="sag mono">{{ c.gecikmeli_iade }}</td>
+                <td class="sag mono">{{ c.toplam_ceza|para }}</td>
+                <td class="sag mono">{% if c.odenmemis %}<span class="dikkat">{{ c.odenmemis|para }}</span>{% else %}<span class="ikincil-metin">ödendi</span>{% endif %}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="bos-satir">Bu aralıkta ceza yazılmamış.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -60,7 +60,7 @@ a { color: inherit; }
     font-weight: 600;
     text-decoration: none;
 }
-.menu { display: flex; gap: 26px; font-size: 14px; }
+.menu { display: flex; align-items: center; gap: 26px; font-size: 14px; }
 .menu a, .menu span { text-decoration: none; padding: 17px 0 15px; border-bottom: 2px solid transparent; }
 .menu a:hover { border-bottom-color: rgba(251, 246, 238, 0.5); }
 .menu a.secili { border-bottom-color: var(--ana-uzerinde); }
@@ -107,6 +107,7 @@ h2 {
     font-size: 14px;
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
 }
 .dugme:hover { background: var(--ana-koyu); }
 .dugme.ikincil { background: var(--yuzey); color: var(--murekkep); border-color: var(--cizgi-koyu); }
@@ -222,6 +223,8 @@ h2 {
 .oneri-listesi { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cizgi); }
 .oneri-listesi li { padding: 10px 0; border-bottom: 1px solid var(--cizgi); display: flex; justify-content: space-between; gap: 12px; }
 .oneri-listesi a { font-family: var(--serif); font-size: 16px; text-decoration: none; }
+.oneri-listesi li > span:last-child { flex-shrink: 0; }
+.iki-sutun > *, .detay > * { min-width: 0; }
 .oneri-listesi a:hover { text-decoration: underline; }
 
 .bilgi-kutusu {
@@ -235,7 +238,56 @@ h2 {
 
 .alt-not { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--cizgi); font-size: 13px; color: var(--soluk); }
 
+/* --- Oturum (menünün sağı) --- */
+.oturum { display: flex; align-items: center; gap: 10px; margin-left: 10px; padding-left: 18px; border-left: 1px solid rgba(251, 246, 238, 0.3); }
+.oturum-adi { font-family: var(--mono); font-size: 13px; opacity: 0.85; }
+.cikis-dugmesi { background: none; border: 1px solid rgba(251, 246, 238, 0.45); color: var(--ana-uzerinde); border-radius: 3px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.cikis-dugmesi:hover { background: rgba(251, 246, 238, 0.12); }
+.form-notu { margin-top: 12px; font-size: 13px; color: var(--ikincil); }
+
+/* --- Bildirim mesajları (flash) --- */
+.bildirim { padding: 10px 16px; margin-bottom: 16px; border: 1px solid var(--cizgi); border-left: 3px solid var(--ana); background: var(--yuzey); }
+.bildirim-basari { border-left-color: #3F6B3A; color: #2F5229; background: #F1F4EA; border-color: #D3DCC4; }
+.bildirim-hata { border-left-color: var(--gecikme); color: var(--gecikme); background: var(--gecikme-zemin); border-color: var(--gecikme-cizgi); }
+
+/* --- Araç çubuğu (başlığın altındaki düğme sırası) --- */
+.arac-cubugu { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.satir-ici { display: inline; margin: 0; }
+.dugme.tehlike { background: var(--yuzey); color: var(--gecikme); border-color: var(--gecikme-cizgi); }
+.dugme.tehlike:hover { background: var(--gecikme-zemin); }
+.dugme.kucuk { padding: 4px 10px; font-size: 13px; }
+.filtre { display: flex; gap: 0; border: 1px solid var(--cizgi-koyu); border-radius: 3px; overflow: hidden; }
+.filtre a { padding: 6px 14px; text-decoration: none; font-size: 14px; background: var(--yuzey); }
+.filtre a + a { border-left: 1px solid var(--cizgi-koyu); }
+.filtre a.secili { background: var(--ana); color: var(--ana-uzerinde); }
+
+/* --- Form --- */
+.form-kutusu { background: var(--yuzey); border: 1px solid var(--cizgi); border-top: 3px solid var(--ana); padding: 20px 22px; max-width: 760px; }
+.form-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.alan { display: flex; flex-direction: column; gap: 5px; }
+.alan.genis { grid-column: 1 / -1; }
+.alan label { font-size: 13px; color: var(--ikincil); }
+.alan input, .alan select, .alan textarea {
+    background: #fff; border: 1px solid var(--cizgi-koyu); border-radius: 3px;
+    padding: 8px 10px; font: inherit; color: var(--murekkep);
+}
+.alan textarea { min-height: 90px; resize: vertical; font-family: var(--serif); font-size: 16px; }
+.alan input:focus, .alan select:focus, .alan textarea:focus { outline: 2px solid var(--ana); outline-offset: -1px; }
+.alan .ipucu { font-size: 12.5px; color: var(--soluk); }
+.form-dugmeleri { display: flex; gap: 10px; margin-top: 18px; }
+
+/* --- Yatay çubuk (tür dağılımı gibi oranlar) --- */
+.cubuk { height: 10px; background: var(--yuzey-baslik); border-radius: 1px; overflow: hidden; min-width: 120px; }
+.cubuk span { display: block; height: 100%; background: var(--ana); }
+
+/* --- Giriş kutusu --- */
+.giris-kutusu { max-width: 400px; margin: 48px auto; background: var(--yuzey); border: 1px solid var(--cizgi); border-top: 3px solid var(--ana); padding: 26px 28px; }
+.giris-kutusu h1 { font-size: 28px; margin-bottom: 4px; }
+.giris-kutusu .alan { margin-top: 14px; }
+.giris-kutusu .dugme { width: 100%; margin-top: 18px; padding: 10px; }
+
 @media (max-width: 900px) {
+    .form-izgara { grid-template-columns: 1fr; }
     .iki-sutun, .detay { grid-template-columns: 1fr; }
     .ozet { grid-template-columns: repeat(2, 1fr); }
     .menu { gap: 14px; font-size: 13px; }

@@ -1,0 +1,41 @@
+{% extends "temel.html" %}
+{% block baslik %}{{ "Üyeyi düzenle" if uye else "Yeni üye" }}{% endblock %}
+{% block icerik %}
+<div class="gezinti">
+    <a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('uyeler.liste') }}">Üyeler</a> /
+    {% if uye %}<a href="{{ url_for('uyeler.detay', uye_id=uye.id) }}">{{ uye.ad }} {{ uye.soyad }}</a> / Düzenle{% else %}Yeni üye{% endif %}
+</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>{{ "Üyeyi düzenle" if uye else "Yeni üye" }}</h1>
+        <p class="aciklama">Ad ve soyad zorunludur. Telefon ve e-posta boş bırakılabilir.</p>
+    </div>
+</div>
+
+<form class="form-kutusu" method="post" action="{{ url_for('uyeler.duzenle', uye_id=uye.id) if uye else url_for('uyeler.yeni') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_anahtari() }}">
+    <div class="form-izgara">
+        <div class="alan">
+            <label for="ad">Ad</label>
+            <input id="ad" name="ad" value="{{ degerler.ad }}" required maxlength="60" autofocus>
+        </div>
+        <div class="alan">
+            <label for="soyad">Soyad</label>
+            <input id="soyad" name="soyad" value="{{ degerler.soyad }}" required maxlength="60">
+        </div>
+        <div class="alan">
+            <label for="telefon">Telefon</label>
+            <input id="telefon" name="telefon" type="tel" value="{{ degerler.telefon }}" class="mono">
+            <span class="ipucu">Örnek: 0532 123 45 67</span>
+        </div>
+        <div class="alan">
+            <label for="eposta">E-posta</label>
+            <input id="eposta" name="eposta" type="email" value="{{ degerler.eposta }}">
+        </div>
+    </div>
+    <div class="form-dugmeleri">
+        <button class="dugme" type="submit">{{ "Kaydet" if uye else "Üyeyi ekle" }}</button>
+        <a class="dugme ikincil" href="{{ url_for('uyeler.detay', uye_id=uye.id) if uye else url_for('uyeler.liste') }}">Vazgeç</a>
+    </div>
+</form>
+{% endblock %}

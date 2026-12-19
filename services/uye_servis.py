@@ -106,6 +106,14 @@ def uye_sil(baglanti, uye_id):
     ).fetchone()[0]
     if gecmis:
         raise ValueError("Bu üyenin ödünç geçmişi var, silinemez.")
+    hesap = baglanti.execute(
+        "SELECT kullanici_adi FROM kullanicilar WHERE uye_id = ?", (uye_id,)
+    ).fetchone()
+    if hesap:
+        raise ValueError(
+            f"Bu üyenin giriş hesabı var ({hesap['kullanici_adi']}), silinemez. "
+            "Önce hesabın kaldırılması gerekiyor."
+        )
 
     baglanti.execute("DELETE FROM uyeler WHERE id = ?", (uye_id,))
     baglanti.commit()
