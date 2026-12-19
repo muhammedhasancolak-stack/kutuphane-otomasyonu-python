@@ -90,12 +90,12 @@ def hic_okunmayan_kitaplar(baglanti):
 def gecikme_raporu(baglanti, bugun=None):
     """Gecikmedeki kitaplar: kim, hangi kitap, kaç gün, bugün iade etse ödeyeceği ceza.
 
-    Her eleman: {"odunc_id", "baslik", "uye", "telefon", "son_teslim", "gecikme_gunu",
-    "tahmini_ceza"}. En çok geciken önce.
+    Her eleman: {"odunc_id", "kitap_id", "uye_id", "baslik", "uye", "telefon", "son_teslim",
+    "gecikme_gunu", "tahmini_ceza"}. En çok geciken önce.
     """
     bugun = _tarih(bugun)
     satirlar = baglanti.execute(
-        """SELECT o.id, o.son_teslim, k.baslik, u.ad, u.soyad, u.telefon
+        """SELECT o.id, o.son_teslim, o.kitap_id, o.uye_id, k.baslik, u.ad, u.soyad, u.telefon
            FROM odunc o
            JOIN kitaplar k ON k.id = o.kitap_id
            JOIN uyeler u ON u.id = o.uye_id
@@ -108,6 +108,8 @@ def gecikme_raporu(baglanti, bugun=None):
         gun = (bugun - _tarih(s["son_teslim"])).days
         rapor.append({
             "odunc_id": s["id"],
+            "kitap_id": s["kitap_id"],
+            "uye_id": s["uye_id"],
             "baslik": s["baslik"],
             "uye": f"{s['ad']} {s['soyad']}",
             "telefon": s["telefon"],
@@ -122,12 +124,14 @@ def ceza_raporu(baglanti, baslangic=None, bitis=None):
     """Kesinleşmiş (iade anında yazılmış) cezaları üye bazında toplar.
 
     Tarih aralığı iade tarihine göre uygulanır.
-    Her satır: id, ad, soyad, gecikmeli_iade (cezalı kayıt sayısı), toplam_ceza
+    Her satır: id, ad, soyad, gecikmeli_iade (cezalı kayıt sayısı), toplam_ceza,
+    odenmemis (bu cezaların henüz ödenmemiş kısmı, TL)
     """
     kosul, parametreler = _aralik_kosulu(baslangic, bitis, sutun="o.iade_tarihi")
     return baglanti.execute(
         f"""SELECT u.id, u.ad, u.soyad,
-                   COUNT(*) AS gecikmeli_iade, SUM(o.ceza) AS toplam_ceza
+                   COUNT(*) AS gecikmeli_iade, SUM(o.ceza) AS toplam_ceza,
+                   SUM(CASE WHEN o.ceza_odendi = 0 THEN o.ceza ELSE 0 END) AS odenmemis
             FROM odunc o JOIN uyeler u ON u.id = o.uye_id
             WHERE o.ceza > 0 AND {kosul}
             GROUP BY u.id
@@ -140,7 +144,8 @@ def genel_ozet(baglanti, bugun=None):
     """Kütüphanenin anlık durumu (ana ekrandaki özet kartları için).
 
     Döndürdüğü sözlük: kitap_cesidi, toplam_kopya, raftaki, uyedeki, uye_sayisi,
-    toplam_odunc, aktif_odunc, geciken, kesin_ceza, bekleyen_ceza, doluluk_yuzde
+    toplam_odunc, aktif_odunc, geciken, kesin_ceza, bekleyen_ceza, doluluk_yuzde,
+    odenmemis_ceza (iadede yazılmış ama henüz ödenmemiş cezalar, TL)
     """
     bugun = _tarih(bugun)
     k = baglanti.execute(
@@ -151,7 +156,8 @@ def genel_ozet(baglanti, bugun=None):
     o = baglanti.execute(
         """SELECT COUNT(*) AS toplam,
                   COALESCE(SUM(iade_tarihi IS NULL), 0) AS aktif,
-                  COALESCE(SUM(ceza), 0) AS ceza
+                  COALESCE(SUM(ceza), 0) AS ceza,
+                  COALESCE(SUM(CASE WHEN ceza_odendi = 0 THEN ceza ELSE 0 END), 0) AS odenmemis
            FROM odunc"""
     ).fetchone()
     uye_sayisi = baglanti.execute("SELECT COUNT(*) FROM uyeler").fetchone()[0]
@@ -170,6 +176,7 @@ def genel_ozet(baglanti, bugun=None):
         "kesin_ceza": o["ceza"],
         "bekleyen_ceza": sum(g["tahmini_ceza"] for g in geciken),
         "doluluk_yuzde": round(100 * uyedeki / k["toplam"], 1) if k["toplam"] else 0.0,
+        "odenmemis_ceza": o["odenmemis"],
     }
 
 
@@ -185,7 +192,8 @@ if __name__ == "__main__":
         print(f"{o['kitap_cesidi']} kitap ({o['toplam_kopya']} kopya), {o['uye_sayisi']} üye")
         print(f"Rafta: {o['raftaki']}  |  Üyelerde: {o['uyedeki']} (%{o['doluluk_yuzde']})")
         print(f"Toplam ödünç: {o['toplam_odunc']}  |  Aktif: {o['aktif_odunc']}  |  Geciken: {o['geciken']}")
-        print(f"Tahsil edilen ceza: {o['kesin_ceza']:.2f} TL  |  Bekleyen: {o['bekleyen_ceza']:.2f} TL")
+        print(f"Yazılan ceza: {o['kesin_ceza']:.2f} TL  |  Ödenmemiş: {o['odenmemis_ceza']:.2f} TL"
+              f"  |  Bekleyen: {o['bekleyen_ceza']:.2f} TL")
 
         print("\n=== EN ÇOK OKUNAN 5 KİTAP ===")
         for i, k in enumerate(en_cok_okunan_kitaplar(b, limit=5), start=1):

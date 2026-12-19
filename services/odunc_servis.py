@@ -22,6 +22,12 @@ def _tarih(deger):
     return date.fromisoformat(deger)
 
 
+def _tl(tutar):
+    """1234.5 → '1.234,50 TL' (hata mesajlarında Türkçe para biçimi)."""
+    metin = f"{float(tutar):,.2f}"
+    return metin.replace(",", "X").replace(".", ",").replace("X", ".") + " TL"
+
+
 def ceza_hesapla(son_teslim, iade_tarihi):
     """Gecikilen gün sayısı x günlük ceza. Son gün dahil zamanında iadede 0 döner."""
     gecikme = (_tarih(iade_tarihi) - _tarih(son_teslim)).days
@@ -33,7 +39,7 @@ def odunc_ver(baglanti, kitap_id, uye_id, bugun=None):
 
     Kontroller (docs/akis-diyagramlari.md, 2. akış):
     üye var mı, kitap var mı ve rafta mı, üyenin gecikmiş kitabı var mı,
-    üye kitap sınırına ulaştı mı, aynı kitap zaten üyede mi.
+    ödenmemiş cezası var mı, üye kitap sınırına ulaştı mı, aynı kitap zaten üyede mi.
     """
     bugun = _tarih(bugun)
 
@@ -52,6 +58,12 @@ def odunc_ver(baglanti, kitap_id, uye_id, bugun=None):
     if geciken:
         raise ValueError(
             f"Üyenin gecikmiş {len(geciken)} kitabı var. Önce iade etmesi gerekiyor."
+        )
+
+    borc = uyenin_odenmemis_cezasi(baglanti, uye_id)
+    if borc > 0:
+        raise ValueError(
+            f"Üyenin ödenmemiş {_tl(borc)} cezası var. Önce cezanın ödenmesi gerekiyor."
         )
 
     elindeki = uyenin_elindeki_kitaplar(baglanti, uye_id)
@@ -76,6 +88,7 @@ def iade_al(baglanti, odunc_id, bugun=None):
     """Ödünç kaydını kapatır, gecikme varsa cezayı kaydeder, kitabı rafa geri koyar.
 
     Hesaplanan cezayı (TL) döndürür; zamanında iadede 0.
+    Ceza ödenmemiş olarak yazılır; ödendiğinde ceza_ode() ile işaretlenir.
     """
     bugun = _tarih(bugun)
 
@@ -97,6 +110,43 @@ def iade_al(baglanti, odunc_id, bugun=None):
     )
     baglanti.commit()
     return ceza
+
+
+# --- Ceza ödeme ---
+
+
+def ceza_ode(baglanti, odunc_id):
+    """Ödünç kaydındaki gecikme cezasını ödenmiş olarak işaretler; ödenen tutarı döndürür."""
+    kayit = baglanti.execute(
+        "SELECT ceza, ceza_odendi FROM odunc WHERE id = ?", (odunc_id,)
+    ).fetchone()
+    if kayit is None:
+        raise ValueError("Ödünç kaydı bulunamadı.")
+    if kayit["ceza"] <= 0:
+        raise ValueError("Bu kayıtta ödenecek ceza yok.")
+    if kayit["ceza_odendi"]:
+        raise ValueError("Bu ceza zaten ödenmiş.")
+
+    baglanti.execute("UPDATE odunc SET ceza_odendi = 1 WHERE id = ?", (odunc_id,))
+    baglanti.commit()
+    return kayit["ceza"]
+
+
+def uyenin_odenmemis_cezasi(baglanti, uye_id):
+    """Üyenin iade sırasında yazılmış ama henüz ödenmemiş cezalarının toplamı (TL)."""
+    toplam = baglanti.execute(
+        "SELECT COALESCE(SUM(ceza), 0) FROM odunc WHERE uye_id = ? AND ceza > 0 AND ceza_odendi = 0",
+        (uye_id,),
+    ).fetchone()[0]
+    return float(toplam)
+
+
+def odenmemis_cezalar(baglanti):
+    """Ödenmemiş cezalı tüm kayıtlar, kitap ve üye adlarıyla (en eski iade önce)."""
+    return baglanti.execute(
+        _DETAYLI_SORGU
+        + " WHERE o.ceza > 0 AND o.ceza_odendi = 0 ORDER BY o.iade_tarihi, o.id"
+    ).fetchall()
 
 
 # --- Listeleme ---

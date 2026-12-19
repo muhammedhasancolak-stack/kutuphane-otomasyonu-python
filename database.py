@@ -98,11 +98,40 @@ def tablolari_olustur(baglanti):
             verilis_tarihi  TEXT NOT NULL,
             son_teslim      TEXT NOT NULL,
             iade_tarihi     TEXT,              -- NULL ise kitap henüz iade edilmedi
-            ceza            REAL NOT NULL DEFAULT 0
+            ceza            REAL NOT NULL DEFAULT 0,
+            ceza_odendi     INTEGER NOT NULL DEFAULT 0  -- 1: gecikme cezası ödendi
+        );
+
+        -- Giriş hesapları. Parolalar düz değil, tek yönlü özet (hash) olarak saklanır.
+        -- 'uye' rolündeki hesap bir üye kaydına bağlıdır; 'yonetici' hesabı bağlı değildir.
+        CREATE TABLE IF NOT EXISTS kullanicilar (
+            id                INTEGER PRIMARY KEY AUTOINCREMENT,
+            kullanici_adi     TEXT UNIQUE NOT NULL,
+            sifre_hash        TEXT NOT NULL,
+            rol               TEXT NOT NULL CHECK (rol IN ('yonetici', 'uye')),
+            uye_id            INTEGER REFERENCES uyeler(id),
+            olusturma_tarihi  TEXT NOT NULL DEFAULT (date('now'))
         );
         """
     )
+    _eski_semayi_guncelle(baglanti)
     baglanti.commit()
+
+
+def _eski_semayi_guncelle(baglanti):
+    """Eski sürümle oluşturulmuş veritabanlarına sonradan eklenen sütunları ekler.
+
+    CREATE TABLE IF NOT EXISTS var olan tabloya dokunmaz; bu yüzden yeni sütunlar
+    burada ALTER TABLE ile eklenir.
+    Ödeme takibi yokken yazılmış eski cezalar ödenmiş sayılır; yoksa o üyeler yeni
+    kurala takılıp (ödenmemiş ceza) kitap alamaz hale gelirdi.
+    """
+    sutunlar = {s[1] for s in baglanti.execute("PRAGMA table_info(odunc)")}
+    if "ceza_odendi" not in sutunlar:
+        baglanti.execute(
+            "ALTER TABLE odunc ADD COLUMN ceza_odendi INTEGER NOT NULL DEFAULT 0"
+        )
+        baglanti.execute("UPDATE odunc SET ceza_odendi = 1 WHERE ceza > 0")
 
 
 if __name__ == "__main__":

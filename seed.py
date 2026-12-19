@@ -5,9 +5,25 @@ Tarihler bugüne göre hesaplanır; böylece gecikmiş kayıtlar her zaman gecik
 """
 
 from datetime import date, timedelta
+from functools import lru_cache
+
+from werkzeug.security import generate_password_hash
 
 from database import baglanti_al, tablolari_olustur
 from services.odunc_servis import ODUNC_SURESI_GUN, ceza_hesapla
+
+# --- DEMO giriş hesapları ---
+# DİKKAT: Bunlar sadece tanıtım (demo) içindir; parolalar herkesçe bilinir (README'de yazılı).
+# Gerçek kullanımda bu hesapların parolaları değiştirilmeli ya da hesaplar silinmelidir.
+# (kullanıcı adı, DEMO parola, rol, bağlı üyenin e-postası / yönetici için None)
+DEMO_HESAPLAR = [
+    ("yonetici", "yonetici123", "yonetici", None),
+    ("ayse", "ayse123", "uye", "ayse.yilmaz@ornek.com"),
+]
+
+# Geçmiş cezaların hepsi ödenmiş sayılır; sadece bu kaydın cezası ödenmemiş kalır
+# (ödenmemiş ceza ödünç vermeyi engeller; bunu göstermek için). (üye e-postası, kitap başlığı)
+ODENMEMIS_CEZA = ("selin.koc@ornek.com", "Kar")
 
 # (başlık, yazar, tür, yıl, açıklama, toplam adet)
 KITAPLAR = [
@@ -160,7 +176,7 @@ ODUNCLER = [
 
     # Selin — Türk romanı + klasik
     ("selin.koc@ornek.com", "Kuyucaklı Yusuf", 150, 140),
-    ("selin.koc@ornek.com", "Kar", 120, 105),                             # 1 gün geç → ceza
+    ("selin.koc@ornek.com", "Kar", 120, 105),                             # 1 gün geç → ceza (ödenmedi)
     ("selin.koc@ornek.com", "Suç ve Ceza", 70, 60),
     ("selin.koc@ornek.com", "Anna Karenina", 8, None),
 
@@ -180,9 +196,10 @@ def veri_yukle(baglanti, bugun=None):
     """Tabloları boşaltır ve örnek verileri ekler."""
     bugun = bugun or date.today()
 
-    # Önce ödünç (kitap ve üyelere bağlı olduğu için), sonra diğerleri silinir.
+    # Önce ödünç ve hesaplar (kitap ve üyelere bağlı oldukları için), sonra diğerleri silinir.
     baglanti.executescript(
         """
+        DELETE FROM kullanicilar;
         DELETE FROM odunc;
         DELETE FROM kitaplar;
         DELETE FROM uyeler;
@@ -213,12 +230,14 @@ def veri_yukle(baglanti, bugun=None):
         iade = None if iade_gun_once is None else bugun - timedelta(days=iade_gun_once)
 
         ceza = ceza_hesapla(son_teslim, iade) if iade is not None else 0.0
+        odendi = 1 if ceza > 0 and (eposta, baslik) != ODENMEMIS_CEZA else 0
 
         baglanti.execute(
-            """INSERT INTO odunc (kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi, ceza)
-               VALUES (?, ?, ?, ?, ?, ?)""",
+            """INSERT INTO odunc (kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi,
+                                  ceza, ceza_odendi)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (kitap_id[baslik], uye_id[eposta], verilis.isoformat(), son_teslim.isoformat(),
-             iade.isoformat() if iade else None, ceza),
+             iade.isoformat() if iade else None, ceza, odendi),
         )
 
     # Hâlâ üyede olan kitaplar rafta değil: mevcut adedi düş.
@@ -229,13 +248,27 @@ def veri_yukle(baglanti, bugun=None):
                WHERE odunc.kitap_id = kitaplar.id AND odunc.iade_tarihi IS NULL
            )"""
     )
+
+    for kullanici_adi, sifre, rol, eposta in DEMO_HESAPLAR:
+        baglanti.execute(
+            """INSERT INTO kullanicilar (kullanici_adi, sifre_hash, rol, uye_id, olusturma_tarihi)
+               VALUES (?, ?, ?, ?, ?)""",
+            (kullanici_adi, _demo_hash(sifre), rol, uye_id[eposta] if eposta else None,
+             bugun.isoformat()),
+        )
     baglanti.commit()
+
+
+@lru_cache(maxsize=None)
+def _demo_hash(sifre):
+    """Parola özetini bir kez hesaplar (testlerde veri_yukle defalarca çağrılır, hızlı kalsın)."""
+    return generate_password_hash(sifre)
 
 
 if __name__ == "__main__":
     with baglanti_al() as b:
         tablolari_olustur(b)
         veri_yukle(b)
-        for tablo in ("kitaplar", "uyeler", "odunc"):
+        for tablo in ("kitaplar", "uyeler", "odunc", "kullanicilar"):
             sayi = b.execute(f"SELECT COUNT(*) FROM {tablo}").fetchone()[0]
             print(f"{tablo}: {sayi} kayıt")
