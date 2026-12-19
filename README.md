@@ -2,11 +2,16 @@
 
 **Yapay Zeka ile Kodlama** dersi kapsamında geliştirilen proje ödevidir. Kütüphane otomasyonu kitapları, üyeleri ve ödünç işlemlerini yönetir. Ayrıca üyelerin okuma geçmişine göre **yapay zeka destekli kitap önerisi** yapar.
 
-> 🚧 Proje geliştirme aşamasındadır. Güncel durum için [Yol haritası](#-yol-haritası) bölümüne bakın.
+Projenin iki arayüzü var. İkisi de aynı servis katmanını (iş kurallarını) kullanır:
+
+| Sürüm | Arayüz | Nasıl açılır? |
+|---|---|---|
+| **v1** | Masaüstü uygulaması (Tkinter) | `python main.py` ya da masaüstündeki **Kütüphane Otomasyonu** kısayolu |
+| **v2** | Web arayüzü (Flask), giriş ekranı ve rollerle | `python web_baslat.py` ya da masaüstündeki **Kütüphane Otomasyonu (Web)** kısayolu |
 
 ## 🎬 Demo videosu
 
-**[docs/demo-asama-1-2.mp4](docs/demo-asama-1-2.mp4)** · 2 dakika
+**[docs/demo-asama-1-2.mp4](docs/demo-asama-1-2.mp4)** · 2 dakika (1. ve 2. aşamalar; v2 için yeni video hazırlanacak)
 
 Videoda şunlar gösteriliyor:
 - Proje yapısı ve git geçmişi (her aşama ayrı bir dalda geliştirildi)
@@ -23,11 +28,15 @@ Videoda şunlar gösteriliyor:
 | Türkçe arama | `İ/i`, `I/ı`, `Ü/ü` gibi harflerde büyük/küçük harf farkı gözetmez | ✅ |
 | Ödünç verme ve iade | Stok takibi, teslim tarihi, gecikme kontrolü, kitap sınırı | ✅ |
 | Gecikme cezası | Teslim tarihi geçince gün başına ceza hesabı | ✅ |
+| Ceza ödeme takibi | Cezanın ödenip ödenmediği tutulur; ödenmemiş cezası olan üyeye kitap verilmez | ✅ |
 | Raporlar | En çok okunan kitaplar, tür dağılımı, aktif üyeler, gecikmedekiler, cezalar, genel özet | ✅ |
 | Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir, nedenini açıklar (TF-IDF + kosinüs benzerliği) | ✅ |
 | Akıllı arama (YZ) | "cinayet dedektif", "uzay yolculuğu" gibi konu ifadeleriyle arama | ✅ |
-| Masaüstü arayüz | Tkinter ile 5 sekmeli arayüz: Kitaplar, Üyeler, Ödünç/İade, Raporlar, Öneriler | ✅ |
 | Türkçe sıralama | Listeler Türk alfabesine göre sıralanır (Ç, C'den sonra; İ, I'dan sonra gelir) | ✅ |
+| Giriş doğrulaması | Yıl, adet, telefon ve e-posta kontrol edilir; hatalı girişte anlaşılır Türkçe mesaj | ✅ |
+| Masaüstü arayüz (v1) | Tkinter ile 5 sekmeli arayüz: Kitaplar, Üyeler, Ödünç/İade, Raporlar, Öneriler | ✅ |
+| Web arayüzü (v2) | Tarayıcıda çalışan arayüz: genel bakış, kitaplar, üyeler, ödünç/iade, raporlar, öneriler | ✅ |
+| Giriş ve roller (v2) | **Yönetici** her şeyi yönetir; **üye** kataloğa göz atar ve kendi hesabını görür | ✅ |
 
 ## 🛠️ Teknolojiler
 
@@ -35,7 +44,8 @@ Videoda şunlar gösteriliyor:
 |---|---|
 | **Python** | Projenin dili |
 | **SQLite** | Python'la birlikte gelen, kurulum gerektirmeyen ilişkisel veritabanı |
-| **Tkinter** | Python'la birlikte gelen masaüstü arayüz kütüphanesi |
+| **Tkinter** | Python'la birlikte gelen masaüstü arayüz kütüphanesi (v1) |
+| **Flask** | Hafif web çatısı; web arayüzü, oturum ve şablonlar (v2) |
 | **scikit-learn** | Öneri sistemi için TF-IDF ve kosinüs benzerliği |
 | **pytest** | Otomatik testler |
 
@@ -49,10 +59,12 @@ Videoda şunlar gösteriliyor:
    - Python 3.10+ arar; yoksa kurmayı önerir.
    - Sanal ortamı oluşturup paketleri yükler.
    - Testleri çalıştırır.
-   - Masaüstüne iki kısayol koyar: **Kütüphane Otomasyonu** (uygulamayı açar) ve **Kütüphane Testleri** (testleri çalıştırır).
+   - Masaüstüne üç kısayol koyar: **Kütüphane Otomasyonu** (v1, masaüstü), **Kütüphane Otomasyonu (Web)** (v2, tarayıcıda açılır) ve **Kütüphane Testleri**.
 
 > Windows "Bilgisayarınız korundu" uyarısı gösterirse **Ek bilgi → Yine de çalıştır** deyin.
 > Kurulumdan sonra proje klasörünü taşırsanız `Kur.bat`'ı tekrar çalıştırın.
+
+**Web kısayolu nasıl çalışır?** Kısayol küçültülmüş bir konsol penceresinde sunucuyu başlatır ve tarayıcıda `http://127.0.0.1:5050` adresini açar. Sunucu yalnızca bu bilgisayardan erişilebilir. **Kapatmak için** görev çubuğundaki konsol penceresini kapatın. Kısayola tekrar tıklanırsa eski sunucu kapatılıp yenisi açılır; böylece her zaman kodun son hali çalışır.
 
 ### Elle kurulum
 
@@ -70,16 +82,19 @@ python -m venv venv
 # 3. Paketleri yükle
 pip install -r requirements.txt
 
-# 4. Uygulamayı başlat (veritabanı boşsa örnek veri yüklemeyi önerir)
+# 4. Örnek veriyi yükle (40 kitap, 10 üye, 31 ödünç kaydı, 2 demo hesap)
+python seed.py
+
+# 5a. Web arayüzünü (v2) başlat: tarayıcıda açılır
+python web_baslat.py
+
+# 5b. ya da masaüstü uygulamasını (v1) başlat
 python main.py
 ```
 
 İsteğe bağlı komutlar:
 
 ```powershell
-# Veritabanını sıfırla ve örnek verileri yeniden yükle
-python seed.py
-
 # 1-2. aşamaların tanıtım demosu (konsolda)
 python demo.py
 
@@ -94,11 +109,56 @@ python -m services.oneri_servis
 > macOS / Linux'ta sanal ortam `source venv/bin/activate` komutuyla etkinleştirilir.
 > Tkinter Windows ve macOS'taki Python kurulumunda hazır gelir; Linux'ta gerekirse `sudo apt install python3-tk` ile kurulur.
 
-`seed.py` her çalıştırıldığında veritabanını sıfırlar ve örnek veriyi baştan yükler: 40 kitap, 10 üye, 31 ödünç kaydı. Örnek verilerdeki kişiler uydurmadır.
+`seed.py` her çalıştırıldığında veritabanını sıfırlar ve örnek veriyi baştan yükler. Örnek verilerdeki kişiler uydurmadır. Tarihler bugüne göre hesaplanır; böylece gecikmiş kayıtlar her zaman gecikmiş görünür.
+
+### 🔑 Demo hesaplar (v2 web arayüzü)
+
+`seed.py` iki **demo** hesap oluşturur (tanımları: `seed.py` → `DEMO_HESAPLAR`):
+
+| Rol | Kullanıcı adı | Şifre | Neler yapabilir? |
+|---|---|---|---|
+| Yönetici | `yonetici` | `yonetici123` | Bütün sayfalar: kitap/üye ekleme, düzenleme, silme, ödünç verme, iade, ceza tahsili, raporlar, öneriler |
+| Üye | `ayse` | `ayse123` | Kataloğa göz atma ve kendi **Hesabım** sayfası: elindeki kitaplar, okuma geçmişi, ödenmemiş ceza, kişisel öneriler |
+
+> Bunlar yalnızca deneme içindir. Uygulama internete açılacaksa bu hesapların şifreleri değiştirilmelidir (sağ üstteki **Şifre değiştir**). Parolalar veritabanında düz metin olarak değil, tek yönlü özet (hash) olarak saklanır.
 
 ## 🖥️ Ekran görüntüleri
 
-> Görsellerdeki kitap, üye ve ödünç kayıtları örnek verilerdir. Görüntüler Linux'ta alındı; Windows'ta yazı tipi farklı görünür.
+> Görsellerdeki kitap, üye ve ödünç kayıtları örnek verilerdir.
+
+### v2: Web arayüzü
+
+**Giriş:** her kullanıcı kendi hesabıyla girer; rolüne göre menü değişir
+
+![Giriş](docs/ekran-goruntuleri/web-00-giris.jpg)
+
+**Genel bakış (yönetici):** özet şeridi, gecikmedeki kitaplar ve tahmini cezalar, en çok okunanlar
+
+![Genel bakış](docs/ekran-goruntuleri/web-01-genel-bakis.jpg)
+
+**Kitap detayı:** kitap bilgileri, eski kütüphane kartlarından esinlenen **ödünç kartı** (gecikme varsa altta uyarı şeridi) ve yapay zekanın bulduğu benzer kitaplar
+
+![Kitap detayı](docs/ekran-goruntuleri/web-02-kitap-detay.jpg)
+
+**Ödünç / İade:** üye ve kitap seçerek ödünç verme, üyelerdeki kitaplar, iade anında ceza hesabı
+
+![Ödünç / İade](docs/ekran-goruntuleri/web-03-odunc-iade.jpg)
+
+**Raporlar:** tarih aralığıyla süzülebilen özet, popüler kitaplar, tür dağılımı ve diğer raporlar
+
+![Raporlar](docs/ekran-goruntuleri/web-04-raporlar.jpg)
+
+**Öneriler (yapay zeka):** üyeye özel öneriler ve her önerinin nedeni; önerilen kitap tek tıkla ödünç verilebilir
+
+![Öneriler](docs/ekran-goruntuleri/web-05-oneriler.jpg)
+
+**Hesabım (üye):** üyenin elindeki kitaplar, okuma geçmişi ve ona özel öneriler
+
+![Hesabım](docs/ekran-goruntuleri/web-06-hesabim.jpg)
+
+### v1: Masaüstü uygulaması (Tkinter)
+
+> Görüntüler Linux'ta alındı; Windows'ta yazı tipi farklı görünür.
 
 **Kitaplar:** normal ve yapay zeka destekli akıllı arama, ekleme/güncelleme/silme, seçili kitaba benzeyenler
 
@@ -124,33 +184,28 @@ python -m services.oneri_servis
 
 ```
 kutuphane-otomasyonu-python/
-├── main.py                 # Uygulamayı başlatır (python main.py)
-├── kurulum/                # Windows: Kur.bat (tek tıkla kurulum + masaüstü kısayolu)
-├── database.py             # SQLite bağlantısı, tablolar, Türkçe arama ve sıralama
-├── seed.py                 # Örnek veri (kitaplar, üyeler, ödünç kayıtları)
-├── demo.py                 # Yapılanları adım adım gösteren tanıtım betiği
+├── main.py                 # v1 masaüstü uygulamasını başlatır (python main.py)
+├── web_baslat.py           # v2 web arayüzünü başlatır ve tarayıcıyı açar
+├── kurulum/                # Windows: Kur.bat (tek tıkla kurulum + masaüstü kısayolları)
+├── database.py             # SQLite bağlantısı, tablolar, eski veritabanı güncellemesi, Türkçe arama/sıralama
+├── seed.py                 # Örnek veri ve demo hesaplar
+├── demo.py                 # 1-2. aşamaları adım adım gösteren tanıtım betiği
 ├── services/               # İş kuralları (arayüzden bağımsız)
+│   ├── dogrulama.py        # Ortak giriş kontrolleri (yıl, adet, telefon, boş metin)
 │   ├── kitap_servis.py
 │   ├── uye_servis.py
-│   ├── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
+│   ├── odunc_servis.py     # Ödünç, iade, gecikme, ceza ve ceza ödeme
 │   ├── rapor_servis.py     # Raporlar ve istatistikler (sadece okuma)
-│   └── oneri_servis.py     # Yapay zeka: öneri, benzer kitaplar, akıllı arama
-├── ui/                     # Tkinter arayüzü (sadece ekranlar)
-│   ├── uygulama.py         # Ana pencere, sekmeler, tema
-│   ├── ortak.py            # Tablo, form, hata mesajı gibi ortak parçalar
-│   ├── kitaplar_sekmesi.py
-│   ├── uyeler_sekmesi.py
-│   ├── odunc_sekmesi.py
-│   ├── raporlar_sekmesi.py
-│   └── oneriler_sekmesi.py
-├── tests/                  # pytest testleri
-│   ├── conftest.py
-│   ├── test_kitap_servis.py
-│   ├── test_uye_servis.py
-│   ├── test_odunc_servis.py
-│   ├── test_rapor_servis.py
-│   ├── test_oneri_servis.py
-│   └── test_arayuz.py
+│   ├── oneri_servis.py     # Yapay zeka: öneri, benzer kitaplar, akıllı arama
+│   └── hesap_servis.py     # Giriş hesapları, parola özeti, şifre değiştirme
+├── ui/                     # v1: Tkinter arayüzü (sadece ekranlar)
+├── web/                    # v2: Flask web arayüzü (sadece ekranlar)
+│   ├── __init__.py         # Uygulama kurulumu, CSRF koruması, biçim filtreleri
+│   ├── giris.py            # Giriş, çıkış, roller, Hesabım sayfası
+│   ├── genel.py, kitaplar.py, uyeler.py, odunc.py, raporlar.py, oneriler.py
+│   ├── templates/          # Sayfa şablonları (Jinja)
+│   └── static/stil.css     # Tasarım: kahve ve krem tonları, renkler tek yerde değişken
+├── tests/                  # pytest testleri (servisler, Tkinter ve web)
 ├── docs/
 │   ├── kutuphane-proje-plani.pdf   # Proje planı
 │   ├── akis-diyagramlari.md        # Ödünç ve iade akışları
@@ -167,7 +222,7 @@ Kod üç katmana ayrılmıştır:
 |---|---|
 | **Veri** (`database.py`) | Veritabanına okuma ve yazma |
 | **Servis** (`services/`) | İş kuralları: ekleme, arama, kontroller. Kural ihlalinde Türkçe mesajlı `ValueError` fırlatır |
-| **Arayüz** (`ui/`) | Sadece ekranlar (Tkinter). İş kuralı içermez; servislerin hata mesajlarını gösterir |
+| **Arayüz** (`ui/` ve `web/`) | Sadece ekranlar. İş kuralı içermez; servislerin hata mesajlarını gösterir. İki arayüz de aynı servisleri kullanır |
 
 ### Veritabanı tabloları
 
@@ -175,7 +230,10 @@ Kod üç katmana ayrılmıştır:
 |---|---|
 | `kitaplar` | id, isbn, baslik, yazar, tur, yil, aciklama, toplam_adet, mevcut_adet |
 | `uyeler` | id, ad, soyad, telefon, eposta, kayit_tarihi |
-| `odunc` | id, kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi, ceza |
+| `odunc` | id, kitap_id, uye_id, verilis_tarihi, son_teslim, iade_tarihi, ceza, ceza_odendi |
+| `kullanicilar` | id, kullanici_adi, sifre_hash, rol (yonetici / uye), uye_id, olusturma_tarihi |
+
+Eski sürümle oluşturulmuş bir veritabanı açıldığında yeni sütun ve tablolar otomatik eklenir; mevcut veriler korunur.
 
 ## 🤖 Yapay zeka: öneri sistemi nasıl çalışır?
 
@@ -193,23 +251,34 @@ Kod üç katmana ayrılmıştır:
 
 Örnek veride Ayşe'ye (Türk romanı okuyor) *Huzur* ve *Tehlikeli Oyunlar*, Elif'e (fantastik) *Rüzgârın Adı*, Can'a (popüler bilim) *Bencil Gen* önerilir.
 
+> **Bilinen sınırlama:** Akıllı arama bazı sorgularda konusu uzak kitapları da üst sıralara getirebiliyor (ör. "uzay yolculuğu" aramasında *Simyacı*). Bu, kitap açıklamalarının kısa olmasından ve harf parçalarına dayalı benzerlikten kaynaklanıyor; ileride iyileştirilecek.
+
 ## 📏 İş kuralları
 
-**Uygulananlar:**
-- Kitabın başlığı ve yazarı boş bırakılamaz, adedi en az 1 olmalıdır.
+- Kitabın başlığı ve yazarı boş bırakılamaz, adedi en az 1 olmalıdır. Yayın yılı boş bırakılabilir; doluysa 1 ile gelecek yıl arasında olmalıdır.
 - Aynı ISBN ile ikinci bir kitap eklenemez.
-- Üyenin adı ve soyadı boş bırakılamaz. E-posta adresi geçerli biçimde olmalı ve başka bir üyede kayıtlı olmamalıdır.
+- Üyenin adı ve soyadı boş bırakılamaz. E-posta adresi geçerli biçimde olmalı ve başka bir üyede kayıtlı olmamalıdır. Telefon boş bırakılabilir; doluysa 10-13 rakamdan oluşmalıdır.
+- Formdan metin olarak gelen değerler ("1950", "2") doğru türe çevrilir; çevrilemiyorsa anlaşılır bir hata mesajı gösterilir.
 - Kitabın toplam adedi değişince raftaki adet de otomatik olarak güncellenir. Toplam adet, o an üyelerde olan kopya sayısının altına düşürülemez.
-- Ödünç geçmişi olan kitap ya da üye, eski kayıtlar bozulmasın diye silinemez.
+- Ödünç geçmişi olan kitap ya da üye, eski kayıtlar bozulmasın diye silinemez. Giriş hesabı olan üye de silinemez.
 - Veritabanı kısıtları sayesinde raftaki adet ne eksiye düşebilir ne de toplam adedi aşabilir.
 - Ödünç süresi **14 gün**. Son teslim günü iade eden üye ceza ödemez.
-- Gecikme cezası **günde 5 TL**, iade anında hesaplanıp kaydedilir.
+- Gecikme cezası **günde 5 TL**, iade anında hesaplanıp kaydedilir. Yönetici cezayı üye sayfasından **tahsil edildi** olarak işaretler.
 - Bir üye aynı anda en fazla **3 kitap** alabilir.
-- Gecikmiş kitabı olan üye yeni kitap alamaz.
+- Gecikmiş kitabı ya da **ödenmemiş cezası** olan üye yeni kitap alamaz.
 - Rafta olmayan kitap ödünç verilemez. Aynı kitap iade edilmeden aynı üyeye tekrar verilemez.
 - Bir kitap iki kez iade edilemez; iade tarihi veriliş tarihinden önce olamaz.
 
 Kurallardaki sayılar `services/odunc_servis.py` dosyasının başında tek yerde tanımlıdır.
+
+> v1 (Tkinter) arayüzünde ceza tahsil düğmesi yoktur. Ödenmemiş cezası olan bir üyeye v1'den kitap verilmek istenirse "önce cezanın ödenmesi gerekiyor" uyarısı çıkar; tahsil işlemi v2 web arayüzünden yapılır.
+
+### Güvenlik (v2)
+
+- Giriş yapmadan hiçbir sayfa açılmaz. Üye rolü, yönetici sayfalarını açamaz ve yazma işlemi yapamaz; üye, ödünç kartlarında başka üyelerin adlarını göremez.
+- Parolalar tek yönlü özet (hash) olarak saklanır.
+- Bütün formlar CSRF anahtarıyla korunur.
+- Oturum anahtarı koda yazılmaz: `KUTUPHANE_GIZLI_ANAHTAR` ortam değişkeninden ya da git'e eklenmeyen `instance/` klasöründen gelir.
 
 ## 🧪 Testler
 
@@ -217,19 +286,20 @@ Kurallardaki sayılar `services/odunc_servis.py` dosyasının başında tek yerd
 python -m pytest -v
 ```
 
-Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Bu sayede ne birbirlerini ne de gerçek `kutuphane.db` dosyasını etkilerler.
+Servis testleri her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Web testleri geçici bir dosya veritabanı kullanır. Bu sayede testler ne birbirini ne de gerçek `kutuphane.db` dosyasını etkiler.
 
-Şu an **103 test** bulunuyor. Kapsadıkları konular:
+Şu an **217 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
-- Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta
-- Türkçe harf duyarsız arama
-- Stok güncelleme kuralları
-- Ödünç geçmişi olan kayıtların silinememesi
-- Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), gecikmiş ve aktif ödünç listeleri
+- Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta, hatalı yıl/adet/telefon, formdan gelen metin değerler
+- Türkçe harf duyarsız arama ve Türk alfabesine göre sıralama
+- Stok güncelleme kuralları, ödünç geçmişi olan kayıtların silinememesi
+- Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), ceza ödeme ve ödenmemiş ceza engeli
+- Eski şemalı bir veritabanının otomatik güncellenmesi
+- Hesaplar: parola özeti, giriş doğrulama, şifre değiştirme, rol kuralları
 - Raporların örnek veride doğru sonuç vermesi, tarih aralığı süzme, boş veritabanı
 - Önerilerin okunan türe uygun olması, okunan kitabın tekrar önerilmemesi, yeni üye, akıllı aramada Türkçe ekler
-- Türk alfabesine göre sıralama
-- Arayüz: sekmeler, form hataları, ödünç verme, gecikmeli iadede ceza mesajı, öneriden ödünç verme (ekran olmayan ortamda bu 10 test atlanır)
+- Tkinter arayüzü: sekmeler, form hataları, ödünç verme, gecikmeli iadede ceza mesajı (ekran olmayan ortamda bu 10 test atlanır)
+- Web arayüzü: bütün sayfalar, formlar (başarı ve hata), ödünç/iade, ceza tahsili, CSRF koruması, giriş zorunluluğu, yönetici/üye yetkileri
 
 ## 🗺️ Yol haritası
 
@@ -239,8 +309,9 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - [x] **3. Ödünç, iade ve gecikme cezası**
 - [x] **4. Raporlar ve istatistikler**
 - [x] **5. Yapay zeka:** kitap öneri sistemi ve akıllı arama (TF-IDF)
-- [x] **6. Tkinter arayüzü**
-- [ ] **7. Son düzenlemeler ve dokümantasyon**
+- [x] **6. Tkinter arayüzü (v1)**
+- [x] **7. Web arayüzü (v2):** bütün sayfalar, giriş ve roller, ceza ödeme takibi, giriş doğrulaması
+- [ ] **8. Teslim:** yeni demo videosu, isteğe bağlı canlıya alma (Render / PythonAnywhere)
 
 ## 👤 Geliştirici
 

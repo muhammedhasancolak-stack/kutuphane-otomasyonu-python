@@ -3,8 +3,8 @@
 Bu dosya, Claude Code ile bu projede çalışırken bağlamı korumak içindir. Yeni bir
 oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum" bölümünü güncelle.
 
-> **Önce `DEVAM.md`'yi oku:** son oturumda yapılanlar, kullanıcının geri bildirimi
-> (arayüz eski görünüyor → web arayüzü ve canlıya alma planı) ve açık işler orada.
+> **Geçmiş:** `DEVAM.md` 19 Aralık öğleden sonraki durumu ve web planının nasıl doğduğunu
+> anlatır. Web arayüzü (v2) aynı akşam tamamlandı; güncel durum aşağıda.
 
 ## Proje ne?
 
@@ -30,12 +30,15 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 4. Raporlar ve istatistikler (`services/rapor_servis.py`) + testler | Bitti |
 | 5. Yapay zeka: öneri, benzer kitaplar, akıllı arama (`services/oneri_servis.py`) + testler | Bitti |
 | 6. Tkinter arayüzü (`ui/`, `main.py`) + arayüz testleri | Bitti |
-| 7. Son düzenlemeler, demo videosu, dokümantasyon | Yapılmadı |
-| Web arayüzü (Flask + Bootstrap önerildi) ve canlıya alma | **Sıradaki** (plan: `DEVAM.md`) |
+| 7. Web arayüzü v2 (`web/`, `web_baslat.py`): tüm sayfalar, giriş/roller, ceza ödeme, doğrulama | Bitti |
+| 8. Yeni demo videosu (`demo.py` sadece 1-2. aşama), isteğe bağlı canlıya alma | **Sıradaki** |
 
-Testler: 103 test, hepsi geçiyor (`python -m pytest -q`). 10'u arayüz testi; Tkinter ya da
+Testler: 217 test, hepsi geçiyor (`python -m pytest -q`). 10'u Tkinter testi; Tkinter ya da
 ekran yoksa otomatik atlanır.
-Uygulama: `python main.py` (veritabanı boşsa örnek veri yüklemeyi önerir).
+Uygulama: v1 `python main.py` (Tkinter), v2 `python web_baslat.py` (Flask, 127.0.0.1:5050).
+Demo hesaplar `seed.py` → `DEMO_HESAPLAR` (README'de belgeli).
+Bilinen sınırlama (kullanıcı not aldı, sonra bakılacak): akıllı arama "uzay yolculuğu" gibi
+sorgularda alakasız kitapları (Simyacı) üst sıralara getirebiliyor.
 Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_servis` ve
 `python -m services.oneri_servis`.
 
@@ -56,7 +59,21 @@ Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_se
   fırlattığı `ValueError` mesajı doğrudan `messagebox` ile gösterilir.
 - **7.** `demo.py` ve README'yi yeni aşamalarla güncelle, yeni demo videosu çek.
 
-### Arayüz notları
+### Web arayüzü notları (v2)
+
+- Blueprint'ler: `genel`, `kitaplar`, `uyeler`, `odunc`, `raporlar`, `oneriler`, `giris`.
+  Ortak yardımcılar `web/ortak.py`: `db()` (istek başına bağlantı), `islem()` (ValueError →
+  flash "hata"), `donus()` (formdaki `donus` alanına yönlendirme).
+- Giriş ve rol kontrolü tek yerde: `web/giris.py` → `giris_kontrolu`. Üyenin açabildiği
+  sayfalar `UYE_SAYFALARI`; geri kalanı yönetici. Şablonlarda `yonetici` ve `hesap` değişkenleri.
+- Her POST formunda `csrf` gizli alanı (`csrf_anahtari()`); `_durum.html` → `post_dugme` makrosu.
+- Testlerde `create_app({"VERITABANI": tmp, "SECRET_KEY": ..., "CSRF_KONTROL": False,
+  "GIRIS_KONTROL": False})`; giriş testleri `tests/test_giris.py`.
+- Tasarım: `web/static/stil.css`, renkler başta değişken (kahve `--ana`, krem `--zemin`).
+- Oturum anahtarı: `KUTUPHANE_GIZLI_ANAHTAR` ya da `instance/gizli_anahtar.txt` (git dışı).
+- `web_baslat.py` eski sunucuyu (PID dosyası + portu dinleyen süreç) kapatıp yenisini açar.
+
+### Tkinter arayüz notları (v1)
 
 - Her sekme `(ust, baglanti, durum)` alır ve bir `yenile()` metodu vardır; sekmeye her
   geçişte `yenile()` çağrılır, böylece bir sekmedeki değişiklik diğerlerinde görünür.
@@ -71,7 +88,11 @@ Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_se
 
 ## Kod düzeni ve kurallar
 
-- Katmanlar: `database.py` (veri) → `services/` (iş kuralları) → `ui/` (planlanıyor).
+- Katmanlar: `database.py` (veri) → `services/` (iş kuralları) → `ui/` (v1 Tkinter) ve
+  `web/` (v2 Flask). Arayüzler iş kuralı içermez.
+- Servisler web formundan gelen metin değerleri kabul eder; dönüşüm ve kontrol
+  `services/dogrulama.py` ile servis katmanında yapılır.
+- Şema değişikliğinde `database._eski_semayi_guncelle` ile eski veritabanlarını göç ettir.
 - Servis fonksiyonlarının ilk parametresi her zaman `baglanti`dır (sqlite3 bağlantısı).
 - Kural ihlallerinde **Türkçe mesajlı `ValueError`** fırlatılır.
 - Satırlar `sqlite3.Row`: alanlara `satir["baslik"]` şeklinde erişilir.
@@ -92,12 +113,15 @@ python -m venv venv
 .\venv\Scripts\Activate.ps1        (Windows)   |   source venv/bin/activate (macOS/Linux)
 pip install -r requirements.txt
 python seed.py                     # veritabanını sıfırla, örnek veriyi yükle
-python demo.py                     # tanıtım demosu
+python web_baslat.py               # v2 web arayüzü
+python main.py                     # v1 Tkinter
+python demo.py                     # tanıtım demosu (1-2. aşama)
 python -m pytest -q                # testler
 ```
 
 Windows'ta tek tıkla kurulum: `kurulum\Kur.bat` → `kurulum/kur.ps1` (Python bulur, venv +
-paketler, testler, masaüstüne "Kütüphane Otomasyonu" ve "Kütüphane Testleri" kısayolları).
+paketler, testler, masaüstüne "Kütüphane Otomasyonu", "Kütüphane Otomasyonu (Web)" ve
+"Kütüphane Testleri" kısayolları).
 `kur.ps1` BOM'lu UTF-8 olmalı (Windows PowerShell 5.1 Türkçe karakterler için), `.bat`
 dosyaları CRLF ve sadece ASCII (`.gitattributes`).
 
