@@ -4,6 +4,7 @@ Kural ihlallerinde ValueError fırlatılır; mesajı arayüzde doğrudan göster
 """
 
 from database import tr_kucuk
+from services import dogrulama
 
 GUNCELLENEBILIR_ALANLAR = {"ad", "soyad", "telefon", "eposta"}
 
@@ -29,12 +30,13 @@ def uye_ekle(baglanti, ad, soyad, telefon=None, eposta=None):
     """Yeni üye ekler ve id'sini döndürür. Kayıt tarihi otomatik olarak bugündür."""
     if _bos_mu(ad) or _bos_mu(soyad):
         raise ValueError("Ad ve soyad boş bırakılamaz.")
-    eposta = eposta.strip() if eposta else None
+    eposta = dogrulama.metin(eposta)
     _eposta_kontrol(baglanti, eposta)
+    telefon = dogrulama.telefon(telefon)
 
     imlec = baglanti.execute(
         "INSERT INTO uyeler (ad, soyad, telefon, eposta) VALUES (?, ?, ?, ?)",
-        (ad.strip(), soyad.strip(), telefon or None, eposta),
+        (str(ad).strip(), str(soyad).strip(), telefon, eposta),
     )
     baglanti.commit()
     return imlec.lastrowid
@@ -70,11 +72,15 @@ def uye_guncelle(baglanti, uye_id, **alanlar):
     if bilinmeyen:
         raise ValueError(f"Bu alanlar güncellenemez: {', '.join(sorted(bilinmeyen))}")
     for alan in ("ad", "soyad"):
-        if alan in alanlar and _bos_mu(alanlar[alan]):
-            raise ValueError("Ad ve soyad boş bırakılamaz.")
+        if alan in alanlar:
+            if _bos_mu(alanlar[alan]):
+                raise ValueError("Ad ve soyad boş bırakılamaz.")
+            alanlar[alan] = str(alanlar[alan]).strip()
     if "eposta" in alanlar:
-        alanlar["eposta"] = alanlar["eposta"].strip() if alanlar["eposta"] else None
+        alanlar["eposta"] = dogrulama.metin(alanlar["eposta"])
         _eposta_kontrol(baglanti, alanlar["eposta"], haric_id=uye_id)
+    if "telefon" in alanlar:
+        alanlar["telefon"] = dogrulama.telefon(alanlar["telefon"])
 
     if not alanlar:
         return

@@ -4,6 +4,7 @@ Kural ihlallerinde ValueError fırlatılır; mesajı arayüzde doğrudan göster
 """
 
 from database import tr_kucuk
+from services import dogrulama
 
 # Güncellemede değiştirilmesine izin verilen alanlar.
 # (Bilinmeyen alan adlarını SQL'e koymamak için beyaz liste kullanıyoruz.)
@@ -15,18 +16,22 @@ def _bos_mu(deger):
 
 
 def kitap_ekle(baglanti, baslik, yazar, tur=None, yil=None, aciklama=None, adet=1, isbn=None):
-    """Yeni kitap ekler ve id'sini döndürür."""
+    """Yeni kitap ekler ve id'sini döndürür.
+
+    Değerler metin olarak da gelebilir (web formu): "1950" → 1950, "" → None.
+    """
     if _bos_mu(baslik) or _bos_mu(yazar):
         raise ValueError("Başlık ve yazar boş bırakılamaz.")
-    if adet < 1:
-        raise ValueError("Adet en az 1 olmalı.")
+    adet = dogrulama.tam_sayi(adet, "Adet", en_az=1)
+    yil = dogrulama.yayin_yili(yil)
+    tur, aciklama, isbn = dogrulama.metin(tur), dogrulama.metin(aciklama), dogrulama.metin(isbn)
     if isbn and baglanti.execute("SELECT 1 FROM kitaplar WHERE isbn = ?", (isbn,)).fetchone():
         raise ValueError(f"Bu ISBN zaten kayıtlı: {isbn}")
 
     imlec = baglanti.execute(
         """INSERT INTO kitaplar (isbn, baslik, yazar, tur, yil, aciklama, toplam_adet, mevcut_adet)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-        (isbn or None, baslik.strip(), yazar.strip(), tur, yil, aciklama, adet, adet),
+        (isbn, str(baslik).strip(), str(yazar).strip(), tur, yil, aciklama, adet, adet),
     )
     baglanti.commit()
     return imlec.lastrowid
@@ -63,8 +68,17 @@ def kitap_guncelle(baglanti, kitap_id, **alanlar):
     if bilinmeyen:
         raise ValueError(f"Bu alanlar güncellenemez: {', '.join(sorted(bilinmeyen))}")
     for alan in ("baslik", "yazar"):
-        if alan in alanlar and _bos_mu(alanlar[alan]):
-            raise ValueError("Başlık ve yazar boş bırakılamaz.")
+        if alan in alanlar:
+            if _bos_mu(alanlar[alan]):
+                raise ValueError("Başlık ve yazar boş bırakılamaz.")
+            alanlar[alan] = str(alanlar[alan]).strip()
+    for alan in ("tur", "aciklama", "isbn"):
+        if alan in alanlar:
+            alanlar[alan] = dogrulama.metin(alanlar[alan])
+    if "yil" in alanlar:
+        alanlar["yil"] = dogrulama.yayin_yili(alanlar["yil"])
+    if "toplam_adet" in alanlar:
+        alanlar["toplam_adet"] = dogrulama.tam_sayi(alanlar["toplam_adet"], "Toplam adet", en_az=1)
     if alanlar.get("isbn"):
         ayni = baglanti.execute(
             "SELECT 1 FROM kitaplar WHERE isbn = ? AND id != ?", (alanlar["isbn"], kitap_id)
