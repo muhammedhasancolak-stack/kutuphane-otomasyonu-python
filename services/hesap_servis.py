@@ -125,3 +125,19 @@ def sifre_degistir(baglanti, hesap_id, eski, yeni):
         (generate_password_hash(str(yeni)), hesap_id),
     )
     baglanti.commit()
+
+
+def sifre_sifirla(baglanti, kullanici_adi, yeni):
+    """Eski şifreyi sormadan şifreyi değiştirir (yönetici işlemi / sunucu kurulumu için).
+
+    Örnek: canlı sunucuda demo hesapların şifreleri ortam değişkeninden gelen değerle
+    değiştirilir (bkz. wsgi.py). Hesap yoksa ValueError.
+    """
+    _sifre_kontrol(yeni)
+    imlec = baglanti.execute(
+        "UPDATE kullanicilar SET sifre_hash = ? WHERE kullanici_adi = ?",
+        (generate_password_hash(str(yeni)), _kullanici_adi(kullanici_adi)),
+    )
+    if imlec.rowcount == 0:
+        raise ValueError(f"Hesap bulunamadı: {kullanici_adi}")
+    baglanti.commit()
