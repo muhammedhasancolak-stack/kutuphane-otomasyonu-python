@@ -18,7 +18,8 @@ def istemci(tmp_path):
     tablolari_olustur(b)
     veri_yukle(b)
     b.close()
-    app = create_app({"TESTING": True, "VERITABANI": yol})
+    app = create_app({"TESTING": True, "VERITABANI": yol,
+                      "SECRET_KEY": "test-anahtari", "CSRF_KONTROL": False})
     return app.test_client()
 
 

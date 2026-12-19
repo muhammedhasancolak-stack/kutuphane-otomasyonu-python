@@ -2,7 +2,7 @@
 {% from "_durum.html" import durum %}
 {% block baslik %}{{ kitap.baslik }}{% endblock %}
 {% block icerik %}
-<div class="gezinti"><a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('kitaplar') }}">Kitaplar</a> / {{ kitap.baslik }}</div>
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('kitaplar.liste') }}">Kitaplar</a> / {{ kitap.baslik }}</div>
 
 <div class="detay">
     <section>
@@ -26,7 +26,7 @@
         <ul class="oneri-listesi">
         {% for b in benzerler %}
             <li>
-                <span><a href="{{ url_for('kitap_detay', kitap_id=b.id) }}">{{ b.baslik }}</a> <span class="ikincil-metin">· {{ b.yazar }}</span></span>
+                <span><a href="{{ url_for('kitaplar.detay', kitap_id=b.id) }}">{{ b.baslik }}</a> <span class="ikincil-metin">· {{ b.yazar }}</span></span>
                 <span class="mono ikincil-metin">%{{ (b.puan * 100)|round(0)|int }} benzer</span>
             </li>
         {% else %}

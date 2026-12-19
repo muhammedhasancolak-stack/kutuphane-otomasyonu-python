@@ -6,7 +6,7 @@
     <div>
         <h1>Genel bakış</h1>
     </div>
-    <a class="dugme" href="{{ url_for('kitaplar') }}">Kitaplara git</a>
+    <a class="dugme" href="{{ url_for('kitaplar.liste') }}">Kitaplara git</a>
 </div>
 
 {% if ozet.kitap_cesidi == 0 %}
@@ -64,7 +64,7 @@
             <tbody>
             {% for k in populer %}
                 <tr>
-                    <td class="baslik-hucre"><a href="{{ url_for('kitap_detay', kitap_id=k.id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
                     <td class="sag mono">{{ k.okunma }}</td>
                 </tr>
             {% else %}
