@@ -26,7 +26,8 @@ Videoda şunlar gösteriliyor:
 | Raporlar | En çok okunan kitaplar, tür dağılımı, aktif üyeler, gecikmedekiler, cezalar, genel özet | ✅ |
 | Kitap öneri sistemi (YZ) | Okunan kitaplara benzer kitapları önerir, nedenini açıklar (TF-IDF + kosinüs benzerliği) | ✅ |
 | Akıllı arama (YZ) | "cinayet dedektif", "uzay yolculuğu" gibi konu ifadeleriyle arama | ✅ |
-| Masaüstü arayüz | Tkinter ile sekmeli arayüz | ⬜ |
+| Masaüstü arayüz | Tkinter ile 5 sekmeli arayüz: Kitaplar, Üyeler, Ödünç/İade, Raporlar, Öneriler | ✅ |
+| Türkçe sıralama | Listeler Türk alfabesine göre sıralanır (Ç, C'den sonra; İ, I'dan sonra gelir) | ✅ |
 
 ## 🛠️ Teknolojiler
 
@@ -54,13 +55,20 @@ python -m venv venv
 # 3. Paketleri yükle
 pip install -r requirements.txt
 
-# 4. Veritabanını oluştur ve örnek verileri yükle
+# 4. Uygulamayı başlat (veritabanı boşsa örnek veri yüklemeyi önerir)
+python main.py
+```
+
+İsteğe bağlı komutlar:
+
+```powershell
+# Veritabanını sıfırla ve örnek verileri yeniden yükle
 python seed.py
 
-# 5. Tanıtım demosunu çalıştır
+# 1-2. aşamaların tanıtım demosu (konsolda)
 python demo.py
 
-# 6. Raporları ve yapay zeka önerilerini konsolda görüntüle
+# Raporları ve yapay zeka önerilerini konsolda görüntüle
 python -m services.rapor_servis
 python -m services.oneri_servis
 ```
@@ -69,14 +77,40 @@ python -m services.oneri_servis
 > `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
 >
 > macOS / Linux'ta sanal ortam `source venv/bin/activate` komutuyla etkinleştirilir.
+> Tkinter Windows ve macOS'taki Python kurulumunda hazır gelir; Linux'ta gerekirse `sudo apt install python3-tk` ile kurulur.
 
 `seed.py` her çalıştırıldığında veritabanını sıfırlar ve örnek veriyi baştan yükler: 40 kitap, 10 üye, 31 ödünç kaydı. Örnek verilerdeki kişiler uydurmadır.
+
+## 🖥️ Ekran görüntüleri
+
+> Görsellerdeki kitap, üye ve ödünç kayıtları örnek verilerdir. Görüntüler Linux'ta alındı; Windows'ta yazı tipi farklı görünür.
+
+**Kitaplar:** normal ve yapay zeka destekli akıllı arama, ekleme/güncelleme/silme, seçili kitaba benzeyenler
+
+![Kitaplar](docs/ekran-goruntuleri/01-kitaplar.png)
+
+**Üyeler:** gecikmiş kitabı olan üyeler kırmızı, seçili üyenin ödünç geçmişi ve toplam cezası
+
+![Üyeler](docs/ekran-goruntuleri/02-uyeler.png)
+
+**Ödünç / İade:** üyenin durumu (elindeki kitaplar, gecikme uyarısı), gecikenler kırmızı, iade anında ceza hesabı
+
+![Ödünç / İade](docs/ekran-goruntuleri/03-odunc-iade.png)
+
+**Raporlar:** özet kartları ve tarih aralığıyla süzülebilen 6 rapor
+
+![Raporlar](docs/ekran-goruntuleri/04-raporlar.png)
+
+**Öneriler (yapay zeka):** üyeye özel öneriler ve her önerinin nedeni; önerilen kitap tek tıkla ödünç verilebilir
+
+![Öneriler](docs/ekran-goruntuleri/05-oneriler.png)
 
 ## 📁 Proje yapısı
 
 ```
 kutuphane-otomasyonu-python/
-├── database.py             # SQLite bağlantısı ve tabloların oluşturulması
+├── main.py                 # Uygulamayı başlatır (python main.py)
+├── database.py             # SQLite bağlantısı, tablolar, Türkçe arama ve sıralama
 ├── seed.py                 # Örnek veri (kitaplar, üyeler, ödünç kayıtları)
 ├── demo.py                 # Yapılanları adım adım gösteren tanıtım betiği
 ├── services/               # İş kuralları (arayüzden bağımsız)
@@ -85,17 +119,27 @@ kutuphane-otomasyonu-python/
 │   ├── odunc_servis.py     # Ödünç, iade, gecikme ve ceza
 │   ├── rapor_servis.py     # Raporlar ve istatistikler (sadece okuma)
 │   └── oneri_servis.py     # Yapay zeka: öneri, benzer kitaplar, akıllı arama
+├── ui/                     # Tkinter arayüzü (sadece ekranlar)
+│   ├── uygulama.py         # Ana pencere, sekmeler, tema
+│   ├── ortak.py            # Tablo, form, hata mesajı gibi ortak parçalar
+│   ├── kitaplar_sekmesi.py
+│   ├── uyeler_sekmesi.py
+│   ├── odunc_sekmesi.py
+│   ├── raporlar_sekmesi.py
+│   └── oneriler_sekmesi.py
 ├── tests/                  # pytest testleri
 │   ├── conftest.py
 │   ├── test_kitap_servis.py
 │   ├── test_uye_servis.py
 │   ├── test_odunc_servis.py
 │   ├── test_rapor_servis.py
-│   └── test_oneri_servis.py
+│   ├── test_oneri_servis.py
+│   └── test_arayuz.py
 ├── docs/
 │   ├── kutuphane-proje-plani.pdf   # Proje planı
 │   ├── akis-diyagramlari.md        # Ödünç ve iade akışları
 │   ├── veritabani-tasarimi.md      # Tablolar ve ilişkiler
+│   ├── ekran-goruntuleri/          # README'deki görseller
 │   └── demo-asama-1-2.mp4          # Demo videosu
 ├── requirements.txt
 └── pytest.ini
@@ -107,7 +151,7 @@ Kod üç katmana ayrılmıştır:
 |---|---|
 | **Veri** (`database.py`) | Veritabanına okuma ve yazma |
 | **Servis** (`services/`) | İş kuralları: ekleme, arama, kontroller. Kural ihlalinde Türkçe mesajlı `ValueError` fırlatır |
-| **Arayüz** (`ui/`, planlanıyor) | Sadece ekranlar. Servis katmanına dokunmadan değiştirilebilir |
+| **Arayüz** (`ui/`) | Sadece ekranlar (Tkinter). İş kuralı içermez; servislerin hata mesajlarını gösterir |
 
 ### Veritabanı tabloları
 
@@ -159,7 +203,7 @@ python -m pytest -v
 
 Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`:memory:`) çalışır. Bu sayede ne birbirlerini ne de gerçek `kutuphane.db` dosyasını etkilerler.
 
-Şu an **91 test** bulunuyor. Kapsadıkları konular:
+Şu an **103 test** bulunuyor. Kapsadıkları konular:
 - Kitap ve üye ekleme, getirme, güncelleme ve silme
 - Hatalı girişlerin reddedilmesi: boş alan, aynı ISBN, geçersiz ya da kayıtlı e-posta
 - Türkçe harf duyarsız arama
@@ -168,6 +212,8 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - Ödünç verme ve iade kuralları, ceza hesabı (son gün, gecikme), gecikmiş ve aktif ödünç listeleri
 - Raporların örnek veride doğru sonuç vermesi, tarih aralığı süzme, boş veritabanı
 - Önerilerin okunan türe uygun olması, okunan kitabın tekrar önerilmemesi, yeni üye, akıllı aramada Türkçe ekler
+- Türk alfabesine göre sıralama
+- Arayüz: sekmeler, form hataları, ödünç verme, gecikmeli iadede ceza mesajı, öneriden ödünç verme (ekran olmayan ortamda bu 10 test atlanır)
 
 ## 🗺️ Yol haritası
 
@@ -177,7 +223,7 @@ Testler her seferinde RAM'de sıfırdan oluşturulan ayrı bir veritabanında (`
 - [x] **3. Ödünç, iade ve gecikme cezası**
 - [x] **4. Raporlar ve istatistikler**
 - [x] **5. Yapay zeka:** kitap öneri sistemi ve akıllı arama (TF-IDF)
-- [ ] **6. Tkinter arayüzü**
+- [x] **6. Tkinter arayüzü**
 - [ ] **7. Son düzenlemeler ve dokümantasyon**
 
 ## 👤 Geliştirici

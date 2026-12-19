@@ -26,10 +26,12 @@ oturum açıldığında önce burası okunur. Her aşama bitince "Güncel durum"
 | 3. Ödünç, iade, gecikme cezası (`services/odunc_servis.py`) + testler | Bitti |
 | 4. Raporlar ve istatistikler (`services/rapor_servis.py`) + testler | Bitti |
 | 5. Yapay zeka: öneri, benzer kitaplar, akıllı arama (`services/oneri_servis.py`) + testler | Bitti |
-| 6. Tkinter arayüzü | **Sıradaki** |
-| 7. Son düzenlemeler, demo videosu, dokümantasyon | Yapılmadı |
+| 6. Tkinter arayüzü (`ui/`, `main.py`) + arayüz testleri | Bitti |
+| 7. Son düzenlemeler, demo videosu, dokümantasyon | **Sıradaki** |
 
-Testler: 91 test, hepsi geçiyor (`python -m pytest -q`).
+Testler: 103 test, hepsi geçiyor (`python -m pytest -q`). 10'u arayüz testi; Tkinter ya da
+ekran yoksa otomatik atlanır.
+Uygulama: `python main.py` (veritabanı boşsa örnek veri yüklemeyi önerir).
 Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_servis` ve
 `python -m services.oneri_servis`.
 
@@ -45,16 +47,23 @@ Konsolda görmek için: `python seed.py`, ardından `python -m services.rapor_se
   `{"id","baslik","yazar","tur","rafta","puan","neden"}` sözlükleri döndürür; `neden`
   arayüzde gösterilebilir. Geçmişi olmayan üyeye ve az benzer kitap varsa boş kalan
   yerlere popüler kitaplar gelir. Model her çağrıda güncel veriden kurulur.
-- **6. Arayüz** (`ui/`): Tkinter, sekmeli (Kitaplar, Üyeler, Ödünç/İade, Raporlar,
+- **6. Arayüz (bitti)** (`ui/`): Tkinter, sekmeli (Kitaplar, Üyeler, Ödünç/İade, Raporlar,
   Öneriler + akıllı arama kutusu). Arayüz sadece servisleri çağırır; iş kuralı arayüze yazılmaz. Servislerin
   fırlattığı `ValueError` mesajı doğrudan `messagebox` ile gösterilir.
 - **7.** `demo.py` ve README'yi yeni aşamalarla güncelle, yeni demo videosu çek.
 
-### Bilinen küçük eksik
+### Arayüz notları
 
-- SQL'deki `ORDER BY baslik` Türkçe alfabeye uymuyor: "Çalıkuşu", "İnce Memed" gibi
-  Türkçe harfle başlayanlar listenin sonuna düşüyor. Arayüz aşamasında
-  `database.py`'de `create_collation` ile Türkçe sıralama eklenip listelerde kullanılmalı.
+- Her sekme `(ust, baglanti, durum)` alır ve bir `yenile()` metodu vardır; sekmeye her
+  geçişte `yenile()` çağrılır, böylece bir sekmedeki değişiklik diğerlerinde görünür.
+- Ortak parçalar `ui/ortak.py`: `Tablo` (Treeview), `Form`, `SecimKutusu` (yazdıkça
+  süzülen açılır liste), `@guvenli` (ValueError'ı hata kutusunda gösterir),
+  `tarih_goster` (GG.AA.YYYY), `para` (1.234,50 TL).
+- Satır renkleri: `gecikme` (kırmızı), `uyari` (sarı), `soluk` (gri).
+- Türkçe sıralama: SQL'de `ORDER BY baslik COLLATE TURKCE`, Python'da
+  `sorted(..., key=database.tr_sirala_anahtari)`.
+- Ekran görüntüleri `docs/ekran-goruntuleri/` altında (Linux'ta Xvfb ile alındı).
+- Emoji kullanma: Windows'taki Tk 8.6 BMP dışı karakterleri her zaman gösteremiyor.
 
 ## Kod düzeni ve kurallar
 
