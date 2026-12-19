@@ -152,6 +152,14 @@ def uye_gecmisi(baglanti, uye_id):
     ).fetchall()
 
 
+def kitap_gecmisi(baglanti, kitap_id):
+    """Kitabın tüm ödünç kayıtları, üye adlarıyla (eskiden yeniye; ödünç kartı için)."""
+    return baglanti.execute(
+        _DETAYLI_SORGU + " WHERE o.kitap_id = ? ORDER BY o.verilis_tarihi, o.id",
+        (kitap_id,),
+    ).fetchall()
+
+
 def gecikme_gunu(kayit, bugun=None):
     """İade edilmemiş bir kaydın kaç gün geciktiği (gecikmemişse 0)."""
     return max(0, (_tarih(bugun) - _tarih(kayit["son_teslim"])).days)
