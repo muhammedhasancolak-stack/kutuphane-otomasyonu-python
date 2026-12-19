@@ -1,0 +1,20 @@
+# Render Blueprint: projeyi Render'da canlıya almak için yapılandırma.
+# Kullanım: Render panelinde New > Blueprint > bu GitHub reposunu seçin.
+# Ayrıntılar README'de ("Canlıya alma" bölümü).
+services:
+  - type: web
+    name: kutuphane-otomasyonu
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --preload: wsgi.py (tablo + örnek veri hazırlığı) işçiler çoğalmadan önce bir kez çalışır
+    startCommand: gunicorn --preload --workers 2 --bind 0.0.0.0:$PORT wsgi:app
+    envVars:
+      # Oturum çerezlerini imzalayan anahtar: Render rastgele üretir (koda yazılmaz)
+      - key: KUTUPHANE_GIZLI_ANAHTAR
+        generateValue: true
+      # Demo hesapların şifreleri: oluştururken Render panelinde sorulur
+      - key: KUTUPHANE_YONETICI_SIFRE
+        sync: false
+      - key: KUTUPHANE_UYE_SIFRE
+        sync: false
