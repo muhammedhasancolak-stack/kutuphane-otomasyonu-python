@@ -225,6 +225,9 @@ h2 {
 .oneri-listesi a { font-family: var(--serif); font-size: 16px; text-decoration: none; }
 .oneri-listesi li > span:last-child { flex-shrink: 0; }
 .iki-sutun > *, .detay > * { min-width: 0; }
+/* Dar ekranda geniş tablo komşu sütunun üstüne taşmasın, kendi içinde kaysın */
+.iki-sutun > section, .detay > section { overflow-x: auto; }
+.mono + .etiket-gecikme { margin-left: 6px; }
 .oneri-listesi a:hover { text-decoration: underline; }
 
 .bilgi-kutusu {
