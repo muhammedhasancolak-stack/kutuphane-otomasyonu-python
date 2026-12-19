@@ -7,6 +7,7 @@
     <div>
         <h1>Kitaplar<span class="alt-bilgi">{{ toplam }} kayıt · {{ gecikmeler|length }} gecikme</span></h1>
     </div>
+    {% if yonetici %}<a class="dugme" href="{{ url_for('kitaplar.yeni') }}">Yeni kitap</a>{% endif %}
 </div>
 
 <form class="arama" method="get" action="{{ url_for('kitaplar.liste') }}">

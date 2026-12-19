@@ -1,0 +1,43 @@
+{% extends "temel.html" %}
+{% block baslik %}Üyeler{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / Üyeler</div>
+<div class="sayfa-basi">
+    <div>
+        <h1>Üyeler<span class="alt-bilgi">{{ toplam }} kayıt</span></h1>
+    </div>
+    {% if yonetici %}<a class="dugme" href="{{ url_for('uyeler.yeni') }}">Yeni üye</a>{% endif %}
+</div>
+
+<form class="arama" method="get" action="{{ url_for('uyeler.liste') }}">
+    <input type="search" name="q" value="{{ sorgu }}" placeholder="Ad, soyad, telefon ya da e-posta ara" aria-label="Üye ara">
+    <button class="dugme" type="submit">Ara</button>
+    {% if sorgu %}<a class="dugme ikincil" href="{{ url_for('uyeler.liste') }}">Temizle</a>{% endif %}
+</form>
+
+<table class="tablo">
+    <thead><tr><th style="width: 30%">Ad soyad</th><th>Telefon</th><th>E-posta</th><th class="sag">Elindeki</th><th>Durum</th></tr></thead>
+    <tbody>
+    {% for u in uyeler %}
+        {% set ozet = ozetler.get(u.id, {}) %}
+        <tr>
+            <td class="baslik-hucre"><a href="{{ url_for('uyeler.detay', uye_id=u.id) }}">{{ u.ad }} {{ u.soyad }}</a></td>
+            <td class="mono">{{ u.telefon or "—" }}</td>
+            <td class="ikincil-metin">{{ u.eposta or "—" }}</td>
+            <td class="sag mono">{{ ozet.get("elindeki", 0) }}</td>
+            <td>
+                {% if ozet.get("gecikme", 0) > 0 %}
+                    <span class="etiket-gecikme">{{ ozet.gecikme }} gün gecikti</span>
+                {% elif ozet.get("elindeki", 0) > 0 %}
+                    <span class="ikincil-metin">Süresi içinde</span>
+                {% else %}
+                    <span class="ikincil-metin">—</span>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="bos-satir">{% if sorgu %}“{{ sorgu }}” ile eşleşen üye yok.{% else %}Henüz üye eklenmemiş.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

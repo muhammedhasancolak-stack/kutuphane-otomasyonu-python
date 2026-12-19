@@ -1,0 +1,97 @@
+{% extends "temel.html" %}
+{% from "_durum.html" import post_dugme %}
+{% block baslik %}{{ uye.ad }} {{ uye.soyad }}{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('uyeler.liste') }}">Üyeler</a> / {{ uye.ad }} {{ uye.soyad }}</div>
+
+{% if yonetici %}
+<div class="arac-cubugu">
+    <a class="dugme" href="{{ url_for('odunc.sayfa', uye=uye.id) }}">Ödünç ver</a>
+    <a class="dugme ikincil" href="{{ url_for('uyeler.duzenle', uye_id=uye.id) }}">Düzenle</a>
+    {{ post_dugme(url_for('uyeler.sil', uye_id=uye.id), "Sil", sinif="dugme tehlike", onay="Bu üye silinsin mi? Bu işlem geri alınamaz.") }}
+</div>
+{% endif %}
+
+<div class="detay">
+    <section>
+        <h1 style="margin-top: 6px;">{{ uye.ad }} {{ uye.soyad }}</h1>
+        <p class="kunye">Üye no {{ uye.id }}{% if uye.kayit_tarihi %} · {{ uye.kayit_tarihi|tarih }} tarihinden beri üye{% endif %}</p>
+
+        <dl class="bilgi-listesi">
+            <dt>Telefon</dt>
+            <dd class="mono">{{ uye.telefon or "—" }}</dd>
+            <dt>E-posta</dt>
+            <dd>{{ uye.eposta or "—" }}</dd>
+            <dt>Elindeki</dt>
+            <dd class="mono">{{ elindeki|length }} kitap</dd>
+            <dt>Okuduğu</dt>
+            <dd class="mono">{{ gecmis|length }} kez ödünç aldı</dd>
+            <dt>Toplam ceza</dt>
+            <dd class="mono">{{ toplam_ceza|para }}</dd>
+        </dl>
+
+        <div class="bolum-basi"><h2>Elindeki kitaplar</h2></div>
+        <table class="tablo">
+            <thead><tr><th>Kitap</th><th>Verildi</th><th>Son teslim</th><th>Durum</th>{% if yonetici %}<th class="sag"></th>{% endif %}</tr></thead>
+            <tbody>
+            {% for e in elindeki %}
+                {% set k = e.kayit %}
+                <tr>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.kitap_id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="mono">{{ k.verilis_tarihi|tarih }}</td>
+                    <td class="mono">{{ k.son_teslim|tarih }}</td>
+                    <td>
+                        {% if e.gecikme > 0 %}
+                            <span class="etiket-gecikme">{{ e.gecikme }} gün gecikti</span>
+                        {% else %}
+                            <span class="ikincil-metin">Süresi içinde</span>
+                        {% endif %}
+                    </td>
+                    {% if yonetici %}
+                    <td class="sag">{{ post_dugme(url_for('odunc.iade', odunc_id=k.id), "İade al", sinif="dugme ikincil kucuk", donus=request.path) }}</td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ 5 if yonetici else 4 }}" class="bos-satir">Üyenin elinde kitap yok.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="bolum-basi yan-bolum"><h2>Ödünç geçmişi</h2></div>
+        <table class="tablo">
+            <thead><tr><th>Kitap</th><th>Verildi</th><th>Son teslim</th><th>İade</th><th class="sag">Ceza</th></tr></thead>
+            <tbody>
+            {% for k in gecmis %}
+                <tr>
+                    <td class="baslik-hucre"><a href="{{ url_for('kitaplar.detay', kitap_id=k.kitap_id) }}">{{ k.baslik }}</a><br><span class="ikincil-metin" style="font-family: var(--sans); font-size: 13px;">{{ k.yazar }}</span></td>
+                    <td class="mono">{{ k.verilis_tarihi|tarih }}</td>
+                    <td class="mono">{{ k.son_teslim|tarih }}</td>
+                    <td class="mono">{% if k.iade_tarihi %}{{ k.iade_tarihi|tarih }}{% else %}<span class="dikkat">üyede</span>{% endif %}</td>
+                    <td class="sag mono">{% if k.ceza %}{{ k.ceza|para }}{% else %}—{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="bos-satir">Bu üye henüz hiç kitap ödünç almadı.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <aside>
+        <h2 style="margin-top: 6px;">Bu üyeye önerilenler</h2>
+        <p class="aciklama" style="margin-bottom: 10px;">Yapay zeka, üyenin daha önce okuduğu kitaplara benzeyenleri seçer. Geçmişi olmayan üyeye popüler kitaplar önerilir.</p>
+        <ul class="oneri-listesi">
+        {% for o in oneriler %}
+            <li>
+                <span>
+                    <a href="{{ url_for('kitaplar.detay', kitap_id=o.id) }}">{{ o.baslik }}</a> <span class="ikincil-metin">· {{ o.yazar }}</span><br>
+                    <span class="ikincil-metin" style="font-size: 13px;">{{ o.neden }}{% if not o.rafta %} · <span class="dikkat">rafta yok</span>{% endif %}</span>
+                </span>
+                <span class="mono ikincil-metin">%{{ (o.puan * 100)|round(0)|int }}</span>
+            </li>
+        {% else %}
+            <li class="ikincil-metin">Şu an önerilecek kitap yok.</li>
+        {% endfor %}
+        </ul>
+    </aside>
+</div>
+{% endblock %}

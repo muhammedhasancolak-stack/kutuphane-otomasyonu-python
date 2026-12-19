@@ -1,8 +1,16 @@
 {% extends "temel.html" %}
-{% from "_durum.html" import durum %}
+{% from "_durum.html" import durum, post_dugme %}
 {% block baslik %}{{ kitap.baslik }}{% endblock %}
 {% block icerik %}
 <div class="gezinti"><a href="{{ url_for('genel.ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('kitaplar.liste') }}">Kitaplar</a> / {{ kitap.baslik }}</div>
+
+{% if yonetici %}
+<div class="arac-cubugu">
+    {% if kitap.mevcut_adet > 0 %}<a class="dugme" href="{{ url_for('odunc.sayfa', kitap=kitap.id) }}">Ödünç ver</a>{% endif %}
+    <a class="dugme ikincil" href="{{ url_for('kitaplar.duzenle', kitap_id=kitap.id) }}">Düzenle</a>
+    {{ post_dugme(url_for('kitaplar.sil', kitap_id=kitap.id), "Sil", sinif="dugme tehlike", onay="Bu kitap silinsin mi? Bu işlem geri alınamaz.") }}
+</div>
+{% endif %}
 
 <div class="detay">
     <section>
@@ -48,7 +56,7 @@
                 <tbody>
                 {% for k in gecmis %}
                     <tr>
-                        <td>{{ k.ad }} {{ k.soyad }}</td>
+                        <td><a href="{{ url_for('uyeler.detay', uye_id=k.uye_id) }}">{{ k.ad }} {{ k.soyad }}</a></td>
                         <td class="mono">{{ k.verilis_tarihi|kisa_tarih }}</td>
                         <td class="mono">{{ k.son_teslim|kisa_tarih }}</td>
                         <td class="mono">{% if k.iade_tarihi %}{{ k.iade_tarihi|kisa_tarih }}{% else %}<span style="color: var(--gecikme)">—</span>{% endif %}</td>

@@ -1,6 +1,6 @@
 """Ödünç / İade: ödünç verme formu ve üyelerdeki kitaplar (iade alma)."""
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, flash, render_template, request
 
 from services import kitap_servis, odunc_servis, uye_servis
 from web.ortak import db, donus, islem
@@ -33,12 +33,15 @@ def ver():
     kitap_id = request.form.get("kitap_id", type=int)
     if not uye_id or not kitap_id:
         islem(_secim_eksik)
-        return donus("odunc.sayfa")
+        return donus("odunc.sayfa", uye=uye_id, kitap=kitap_id)
     kitap = kitap_servis.kitap_getir(b, kitap_id)
     uye = uye_servis.uye_getir(b, uye_id)
     ad = f"'{kitap['baslik']}', {uye['ad']} {uye['soyad']} adlı üyeye" if kitap and uye else "Kitap"
-    islem(odunc_servis.odunc_ver, b, kitap_id, uye_id,
-          basari=f"{ad} ödünç verildi. Son teslim: {odunc_servis.ODUNC_SURESI_GUN} gün sonra.")
+    _, tamam = islem(odunc_servis.odunc_ver, b, kitap_id, uye_id,
+                     basari=f"{ad} ödünç verildi. Son teslim: {odunc_servis.ODUNC_SURESI_GUN} gün sonra.")
+    if not tamam:
+        # Kural hatasında seçimler kaybolmasın: form aynı üye ve kitapla yeniden açılır.
+        return donus("odunc.sayfa", uye=uye_id, kitap=kitap_id)
     return donus("odunc.sayfa")
 
 
@@ -48,7 +51,6 @@ def iade(odunc_id):
     kayit = odunc_servis.odunc_getir(b, odunc_id)
     ceza, tamam = islem(odunc_servis.iade_al, b, odunc_id)
     if tamam:
-        from flask import flash
         mesaj = f"'{kayit['baslik']}' iade alındı."
         if ceza:
             mesaj += f" Gecikme cezası: {ceza:.2f} TL".replace(".", ",")
