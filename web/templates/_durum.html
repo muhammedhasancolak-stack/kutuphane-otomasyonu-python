@@ -1,0 +1,12 @@
+{# Bir kitabın raf durumu: gecikme etiketi, rafta yok, az kaldı ya da tam. #}
+{% macro durum(kitap, gecikmeler) -%}
+    {% if kitap.id in gecikmeler %}
+        <span class="etiket-gecikme">{{ gecikmeler[kitap.id] }} gün gecikti</span>
+    {% elif kitap.mevcut_adet == 0 %}
+        <span class="mono dikkat">rafta yok</span>
+    {% elif kitap.mevcut_adet < kitap.toplam_adet %}
+        <span class="mono dikkat">{{ kitap.mevcut_adet }} / {{ kitap.toplam_adet }} rafta</span>
+    {% else %}
+        <span class="mono">{{ kitap.mevcut_adet }} / {{ kitap.toplam_adet }} rafta</span>
+    {% endif %}
+{%- endmacro %}

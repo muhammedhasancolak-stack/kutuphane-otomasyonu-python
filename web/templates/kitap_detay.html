@@ -1,0 +1,70 @@
+{% extends "temel.html" %}
+{% from "_durum.html" import durum %}
+{% block baslik %}{{ kitap.baslik }}{% endblock %}
+{% block icerik %}
+<div class="gezinti"><a href="{{ url_for('ana_sayfa') }}">Ana sayfa</a> / <a href="{{ url_for('kitaplar') }}">Kitaplar</a> / {{ kitap.baslik }}</div>
+
+<div class="detay">
+    <section>
+        <h1 style="margin-top: 6px;">{{ kitap.baslik }}</h1>
+        <p class="kunye">{{ kitap.yazar }}{% if kitap.tur %} · {{ kitap.tur }}{% endif %}{% if kitap.yil %} · {{ kitap.yil }}{% endif %}</p>
+        {% if kitap.aciklama %}<p class="metin">{{ kitap.aciklama }}</p>{% endif %}
+
+        <dl class="bilgi-listesi">
+            <dt>Raf durumu</dt>
+            <dd>{{ durum(kitap, {kitap.id: uyari.gun} if uyari else {}) }}</dd>
+            <dt>Kopya</dt>
+            <dd class="mono">{{ kitap.toplam_adet }} toplam · {{ kitap.toplam_adet - kitap.mevcut_adet }} üyede</dd>
+            <dt>ISBN</dt>
+            <dd class="mono">{{ kitap.isbn or "—" }}</dd>
+            <dt>Okunma</dt>
+            <dd class="mono">{{ gecmis|length }} kez</dd>
+        </dl>
+
+        <h2>Bu kitaba benzeyenler</h2>
+        <p class="aciklama" style="margin-bottom: 10px;">Yapay zeka, kitapların konu ve açıklamalarını karşılaştırarak benzerlerini bulur.</p>
+        <ul class="oneri-listesi">
+        {% for b in benzerler %}
+            <li>
+                <span><a href="{{ url_for('kitap_detay', kitap_id=b.id) }}">{{ b.baslik }}</a> <span class="ikincil-metin">· {{ b.yazar }}</span></span>
+                <span class="mono ikincil-metin">%{{ (b.puan * 100)|round(0)|int }} benzer</span>
+            </li>
+        {% else %}
+            <li class="ikincil-metin">Yeterince benzer kitap bulunamadı.</li>
+        {% endfor %}
+        </ul>
+    </section>
+
+    <aside>
+        <div class="odunc-karti">
+            <div class="serit"></div>
+            <div class="kart-basi">
+                <strong>Ödünç kartı</strong>
+                <span class="mono ikincil-metin">{{ kitap.isbn or "" }}</span>
+            </div>
+            <div class="kart-alt">{{ kitap.baslik }} · {{ kitap.yazar }}</div>
+            <table>
+                <thead><tr><th>Üye</th><th>Verildi</th><th>Son teslim</th><th>İade</th></tr></thead>
+                <tbody>
+                {% for k in gecmis %}
+                    <tr>
+                        <td>{{ k.ad }} {{ k.soyad }}</td>
+                        <td class="mono">{{ k.verilis_tarihi|kisa_tarih }}</td>
+                        <td class="mono">{{ k.son_teslim|kisa_tarih }}</td>
+                        <td class="mono">{% if k.iade_tarihi %}{{ k.iade_tarihi|kisa_tarih }}{% else %}<span style="color: var(--gecikme)">—</span>{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="ikincil-metin">Bu kitap henüz hiç ödünç verilmedi.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if uyari %}
+            <div class="uyari-seridi">
+                <strong>Gecikmede</strong>
+                <span class="mono">{{ uyari.gun }} gün · {{ uyari.ceza|para }} ceza</span>
+            </div>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

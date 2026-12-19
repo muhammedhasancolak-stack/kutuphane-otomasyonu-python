@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block baslik %}{% endblock %} · Kütüphane Otomasyonu</title>
+    {# İnternet yoksa yazı tipleri yüklenmez; CSS'teki yedekler (Georgia, Segoe UI, Consolas) kullanılır. #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+</head>
+<body>
+    <header class="ust-menu">
+        <div class="ust-menu-ic">
+            <a class="marka" href="{{ url_for('ana_sayfa') }}">Kütüphane Otomasyonu</a>
+            <nav class="menu">
+                <a href="{{ url_for('ana_sayfa') }}" class="{{ 'secili' if aktif_sayfa == 'ana_sayfa' }}">Genel bakış</a>
+                <a href="{{ url_for('kitaplar') }}" class="{{ 'secili' if aktif_sayfa in ('kitaplar', 'kitap_detay') }}">Kitaplar</a>
+                {# Bu sayfalar sıradaki adımlarda gelecek #}
+                <span class="pasif" title="Yakında">Üyeler</span>
+                <span class="pasif" title="Yakında">Ödünç / İade</span>
+                <span class="pasif" title="Yakında">Raporlar</span>
+                <span class="pasif" title="Yakında">Öneriler</span>
+            </nav>
+        </div>
+    </header>
+
+    <main class="icerik">
+        {% block icerik %}{% endblock %}
+        <p class="alt-not">Kütüphane Otomasyonu · v2 web arayüzü (önizleme)</p>
+    </main>
+</body>
+</html>
